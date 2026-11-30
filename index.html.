@@ -8,61 +8,79 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<meta name="theme-color" content="#111827">
-
 <title>MYDAY</title>
-
-<link rel="manifest" href="manifest.json">
 
 <style>
 
-*{box-sizing:border-box}
+body {
 
-body{margin:0;font-family:Arial,sans-serif;background:#f2f4f8;color:#18202d;transition:.2s}
+  font-family: Arial, sans-serif;
 
-body.dark{background:#10141d;color:#f5f5f5}
+  background: #171821;
 
-header{background:#171f30;color:white;padding:22px;border-radius:0 0 22px 22px}
+  color: white;
 
-header h1{margin:0;font-size:30px;letter-spacing:3px}
+  margin: 0;
 
-header p{color:#bbc4d5;margin-bottom:0}
+  padding: 20px;
 
-main{padding:16px;max-width:750px;margin:auto}
+}
 
-.card{background:white;border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 2px 12px #0000000c}
+header { text-align: center; }
 
-.dark .card{background:#202838}
+h1 { color: #9588ff; font-size: 36px; }
 
-h2{font-size:19px;margin-top:0}
+section {
 
-button,select,input,textarea{font:inherit}
+  background: #252735;
 
-button{border:0;border-radius:10px;padding:12px;background:#283b60;color:white;cursor:pointer}
+  padding: 18px;
 
-input,textarea,select{width:100%;padding:12px;border:1px solid #d5dbe5;border-radius:10px;margin:6px 0 12px;background:transparent;color:inherit}
+  border-radius: 15px;
 
-.dark input,.dark textarea,.dark select{border-color:#536078}
+  margin: 18px 0;
 
-label{font-size:13px;font-weight:bold}
+}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input, textarea, select, button {
 
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+  width: 100%;
 
-.task{padding:13px 0;border-bottom:1px solid #ddd}
+  padding: 13px;
 
-.task:last-child{border:0}
+  margin: 7px 0;
 
-.small{font-size:12px;color:#8590a3}
+  box-sizing: border-box;
 
-.task button{padding:7px 10px;margin:4px 3px 0 0}
+  border-radius: 9px;
 
-nav{display:flex;gap:7px;overflow-x:auto;margin:15px 0}
+  font-size: 16px;
 
-nav button{white-space:nowrap}
+}
 
-a{color:#648ee9}
+button {
+
+  background: #6558d3;
+
+  color: white;
+
+  border: 0;
+
+  font-weight: bold;
+
+}
+
+.task {
+
+  background: #36394b;
+
+  padding: 12px;
+
+  margin: 10px 0;
+
+  border-radius: 9px;
+
+}
 
 </style>
 
@@ -72,453 +90,299 @@ a{color:#648ee9}
 
 <header>
 
-<h1>MYDAY</h1>
+  <h1>MYDAY</h1>
 
-<p>A tua vida organizada num só lugar.</p>
+  <p>A tua agenda inteligente</p>
 
 </header>
 
-<main>
+<section>
 
-<div class="card">
+  <h2>Definições</h2>
 
-<h2>Olá! O que tens para hoje?</h2>
+  <label>Aparência</label>
 
-<p id="today"></p>
+  <select id="theme" onchange="changeTheme()">
 
-<div class="actions">
+    <option value="dark">Escuro</option>
 
-<button onclick="showDay()">Hoje</button>
+    <option value="light">Claro</option>
 
-<button onclick="showWeek()">Semana</button>
+    <option value="auto">Automático</option>
 
-<button onclick="showMonth()">Mês</button>
+  </select>
 
-</div>
+  <label>Idioma</label>
 
-</div>
+  <select id="language">
 
-<div class="card">
+    <option>Português</option>
 
-<h2>Assistente MYDAY</h2>
+    <option>English</option>
 
-<p>Escreve ou fala comigo para registares o que precisas.</p>
+    <option>Español</option>
 
-<textarea id="assistantText" placeholder="O que precisas de apontar?"></textarea>
+  </select>
 
-<div class="actions">
+</section>
 
-<button onclick="speakInput()">🎤 Falar</button>
+<section>
 
-<button onclick="processInput()">Enviar</button>
+  <h2>A minha agenda</h2>
 
-</div>
+  <input type="date" id="filterDate" onchange="showTasks()">
 
-<p class="small" id="assistantReply"></p>
+  <div id="tasks"></div>
 
-</div>
+</section>
 
-<div class="card">
+<section>
 
-<h2>Adicionar compromisso</h2>
+  <h2>Adicionar compromisso</h2>
 
-<label>O que precisas de fazer?</label>
+  <input id="taskName" placeholder="O que precisas de fazer?">
 
-<input id="taskName" placeholder="Escreve o compromisso">
+  <input id="taskDate" type="date">
 
-<label>Data</label>
+  <input id="taskTime" type="time">
 
-<input id="taskDate" type="date">
+  <textarea id="notes" placeholder="Notas ou informações adicionais"></textarea>
 
-<label>Hora</label>
+  <select id="repeat">
 
-<input id="taskTime" type="time">
+    <option value="none">Não repetir</option>
 
-<label>Repetição</label>
+    <option value="daily">Todos os dias</option>
 
-<select id="repeat">
+    <option value="weekly">Todas as semanas</option>
 
-<option value="none">Não repetir</option>
+    <option value="monthly">Todos os meses</option>
 
-<option value="daily">Todos os dias</option>
+  </select>
 
-<option value="weekly">Todas as semanas</option>
+  <button onclick="addTask()">Guardar compromisso</button>
 
-<option value="monthly">Todos os meses</option>
+  <button onclick="speak()">🎤 Falar em vez de escrever</button>
 
-<option value="yearly">Todos os anos</option>
+  <p id="status"></p>
 
-</select>
+</section>
 
-<label>Imagem (endereço da imagem)</label>
+<section>
 
-<input id="taskImage" placeholder="https://...">
+  <h2>Notas</h2>
 
-<label>Link relacionado</label>
+  <textarea id="generalNotes" placeholder="Escreve as tuas notas..."></textarea>
 
-<input id="taskLink" placeholder="https://...">
+  <button onclick="saveNotes()">Guardar notas</button>
 
-<button onclick="addTask()">Guardar compromisso</button>
-
-</div>
-
-<div class="card">
-
-<h2 id="agendaTitle">A minha agenda</h2>
-
-<div id="agenda"></div>
-
-</div>
-
-<div class="card">
-
-<h2>Notas e clientes</h2>
-
-<label>Nome do cliente ou assunto</label>
-
-<input id="noteName" placeholder="Nome ou assunto">
-
-<label>Informações</label>
-
-<textarea id="noteText" placeholder="Escreve as informações que precisas de guardar"></textarea>
-
-<button onclick="addNote()">Guardar nota</button>
-
-<div id="notes"></div>
-
-</div>
-
-<div class="card">
-
-<h2>Definições</h2>
-
-<label>Aparência</label>
-
-<select id="theme" onchange="setTheme(this.value)">
-
-<option value="auto">Automático</option>
-
-<option value="light">Claro</option>
-
-<option value="dark">Escuro</option>
-
-</select>
-
-<label>Idioma</label>
-
-<select id="language" onchange="setLanguage(this.value)">
-
-<option value="pt">Português</option>
-
-<option value="en">English</option>
-
-<option value="es">Español</option>
-
-</select>
-
-</div>
-
-</main>
+</section>
 
 <script>
 
-let tasks=JSON.parse(localStorage.getItem('mydayTasks')||'[]');
+let tasks = JSON.parse(localStorage.getItem("myday") || "[]");
 
-let notes=JSON.parse(localStorage.getItem('mydayNotes')||'[]');
+function changeTheme() {
 
-let view='day';
+  const theme = document.getElementById("theme").value;
 
-const today=new Date();
+  document.body.style.background =
 
-document.getElementById('today').textContent=
+    theme === "light" ? "#f3f4f6" : "#171821";
 
-today.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.body.style.color =
 
-document.getElementById('taskDate').value=
-
-today.toISOString().slice(0,10);
-
-function save(){
-
-localStorage.setItem('mydayTasks',JSON.stringify(tasks));
-
-localStorage.setItem('mydayNotes',JSON.stringify(notes));
+    theme === "light" ? "#202124" : "white";
 
 }
 
-function addTask(){
+function addTask() {
 
-let name=document.getElementById('taskName').value.trim();
+  const name = document.getElementById("taskName").value.trim();
 
-let date=document.getElementById('taskDate').value;
+  const date = document.getElementById("taskDate").value;
 
-if(!name||!date){alert('Preenche o compromisso e a data.');return}
+  if (!name || !date) {
 
-tasks.push({
+    alert("Escreve o que tens de fazer e escolhe a data.");
 
-id:Date.now(),name,date,
+    return;
 
-time:document.getElementById('taskTime').value,
+  }
 
-repeat:document.getElementById('repeat').value,
+  tasks.push({
 
-image:document.getElementById('taskImage').value,
+    id: Date.now(),
 
-link:document.getElementById('taskLink').value
+    name: name,
 
-});
+    date: date,
 
-save();
+    time: document.getElementById("taskTime").value,
 
-document.getElementById('taskName').value='';
+    notes: document.getElementById("notes").value,
 
-document.getElementById('taskTime').value='';
+    repeat: document.getElementById("repeat").value
 
-document.getElementById('taskImage').value='';
+  });
 
-document.getElementById('taskLink').value='';
+  localStorage.setItem("myday", JSON.stringify(tasks));
 
-render();
+  document.getElementById("taskName").value = "";
 
-document.getElementById('assistantReply').textContent='Compromisso guardado!';
+  document.getElementById("taskTime").value = "";
 
-}
+  document.getElementById("notes").value = "";
 
-function occurs(t,date){
-
-let start=new Date(t.date+'T12:00:00');
-
-let current=new Date(date+'T12:00:00');
-
-if(current<start)return false;
-
-if(t.repeat==='none')return t.date===date;
-
-if(t.repeat==='daily')return true;
-
-if(t.repeat==='weekly')return current.getDay()===start.getDay();
-
-if(t.repeat==='monthly')return current.getDate()===start.getDate();
-
-if(t.repeat==='yearly')return current.getDate()===start.getDate()&&current.getMonth()===start.getMonth();
-
-return false;
+  showTasks();
 
 }
 
-function render(){
+function showTasks() {
 
-let area=document.getElementById('agenda');
+  const date = document.getElementById("filterDate").value;
 
-area.innerHTML='';
+  const area = document.getElementById("tasks");
 
-let dates=[];
+  area.innerHTML = "";
 
-let start=new Date();
+  const selected = tasks.filter(t => {
 
-if(view==='week'){
+    if (t.date === date) return true;
 
-for(let i=0;i<7;i++){
+    if (t.date > date) return false;
 
-let d=new Date();d.setDate(d.getDate()+i);
+    const original = new Date(t.date + "T12:00:00");
 
-dates.push(d.toISOString().slice(0,10));
+    const current = new Date(date + "T12:00:00");
 
-}
+    if (t.repeat === "daily") return true;
 
-}else if(view==='month'){
+    if (t.repeat === "weekly")
 
-for(let i=0;i<30;i++){
+      return original.getDay() === current.getDay();
 
-let d=new Date();d.setDate(d.getDate()+i);
+    if (t.repeat === "monthly")
 
-dates.push(d.toISOString().slice(0,10));
+      return original.getDate() === current.getDate();
 
-}
+    return false;
 
-}else dates=[today.toISOString().slice(0,10)];
+  });
 
-let found=0;
+  if (!selected.length) {
 
-dates.forEach(date=>{
+    area.textContent = "Não tens compromissos para este dia.";
 
-let dayTasks=tasks.filter(t=>occurs(t,date)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    return;
 
-if(dayTasks.length){
+  }
 
-let heading=document.createElement('h3');
+  selected.forEach(t => {
 
-heading.textContent=new Date(date+'T12:00:00').toLocaleDateString('pt-PT');
+    const div = document.createElement("div");
 
-area.appendChild(heading);
+    div.className = "task";
 
-dayTasks.forEach(t=>{
+    const title = document.createElement("strong");
 
-found++;
+    title.textContent = t.name;
 
-let div=document.createElement('div');
+    div.appendChild(title);
 
-div.className='task';
+    const info = document.createElement("p");
 
-let content='<strong>'+escapeHTML(t.name)+'</strong><br><span class="small">'+(t.time||'Sem hora')+'</span>';
+    info.textContent = (t.time || "Sem hora") +
 
-if(t.image)content+='<br><img src="'+escapeHTML(t.image)+'" style="max-width:100%;max-height:140px;border-radius:10px;margin-top:8px">';
+      (t.notes ? " — " + t.notes : "");
 
-if(t.link)content+='<br><a href="'+escapeHTML(t.link)+'" target="_blank" rel="noopener">Abrir ligação</a>';
+    div.appendChild(info);
 
-content+='<br><button onclick="removeTask('+t.id+')">Apagar</button>';
+    const remove = document.createElement("button");
 
-div.innerHTML=content;
+    remove.textContent = "Apagar";
 
-area.appendChild(div);
+    remove.onclick = () => {
 
-});
+      tasks = tasks.filter(item => item.id !== t.id);
 
-}
+      localStorage.setItem("myday", JSON.stringify(tasks));
 
-});
+      showTasks();
 
-if(!found)area.textContent='Ainda não tens compromissos neste período.';
+    };
 
-}
+    div.appendChild(remove);
 
-function escapeHTML(s){
+    area.appendChild(div);
 
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-}
-
-function removeTask(id){
-
-tasks=tasks.filter(t=>t.id!==id);save();render();
+  });
 
 }
 
-function showDay(){view='day';document.getElementById('agendaTitle').textContent='Agenda de hoje';render()}
+function saveNotes() {
 
-function showWeek(){view='week';document.getElementById('agendaTitle').textContent='Próximos 7 dias';render()}
+  localStorage.setItem(
 
-function showMonth(){view='month';document.getElementById('agendaTitle').textContent='Próximos 30 dias';render()}
+    "myday_notes",
 
-function addNote(){
+    document.getElementById("generalNotes").value
 
-let name=document.getElementById('noteName').value.trim();
+  );
 
-let text=document.getElementById('noteText').value.trim();
-
-if(!name||!text){alert('Preenche o assunto e as informações.');return}
-
-notes.push({id:Date.now(),name,text});
-
-save();renderNotes();
-
-document.getElementById('noteName').value='';
-
-document.getElementById('noteText').value='';
+  alert("Notas guardadas!");
 
 }
 
-function renderNotes(){
+function speak() {
 
-let area=document.getElementById('notes');area.innerHTML='';
+  const Recognition =
 
-notes.forEach(n=>{
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-let div=document.createElement('div');div.className='task';
+  if (!Recognition) {
 
-div.innerHTML='<strong>'+escapeHTML(n.name)+'</strong><p>'+escapeHTML(n.text)+'</p><button onclick="removeNote('+n.id+')">Apagar</button>';
+    document.getElementById("status").textContent =
 
-area.appendChild(div);
+      "O reconhecimento de voz não está disponível neste navegador.";
 
-});
+    return;
 
-}
+  }
 
-function removeNote(id){notes=notes.filter(n=>n.id!==id);save();renderNotes()}
+  const recognition = new Recognition();
 
-function processInput(){
+  recognition.lang = "pt-PT";
 
-let text=document.getElementById('assistantText').value.trim();
+  recognition.onresult = event => {
 
-if(!text)return;
+    document.getElementById("taskName").value =
 
-let date=document.getElementById('taskDate').value;
+      event.results[0][0].transcript;
 
-let match=text.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}))?\b/);
+    document.getElementById("status").textContent =
 
-if(match){
+      "Confirma o texto antes de guardar.";
 
-let year=match[3]||today.getFullYear();
+  };
 
-date=year+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
+  recognition.start();
 
-}
-
-let time=text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
-
-tasks.push({id:Date.now(),name:text,date,time:time?time[0]:'',repeat:'none',image:'',link:''});
-
-save();render();
-
-document.getElementById('assistantReply').textContent='Registei a informação na agenda. Confirma a data e a hora.';
-
-document.getElementById('assistantText').value='';
+  document.getElementById("status").textContent = "Estou a ouvir...";
 
 }
 
-function speakInput(){
+const today = new Date().toISOString().slice(0, 10);
 
-let Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById("filterDate").value = today;
 
-if(!Speech){alert('O reconhecimento de voz não está disponível neste navegador.');return}
+document.getElementById("taskDate").value = today;
 
-let recognition=new Speech();
+document.getElementById("generalNotes").value =
 
-recognition.lang='pt-PT';
+  localStorage.getItem("myday_notes") || "";
 
-recognition.onresult=e=>{
-
-document.getElementById('assistantText').value=e.results[0][0].transcript;
-
-};
-
-recognition.start();
-
-}
-
-function setTheme(value){
-
-localStorage.setItem('mydayTheme',value);applyTheme();
-
-}
-
-function applyTheme(){
-
-let theme=localStorage.getItem('mydayTheme')||'auto';
-
-let dark=theme==='dark'||(theme==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-document.body.classList.toggle('dark',dark);
-
-document.getElementById('theme').value=theme;
-
-}
-
-function setLanguage(value){
-
-localStorage.setItem('mydayLanguage',value);
-
-alert('Idioma selecionado. A tradução completa será adicionada na próxima versão.');
-
-}
-
-document.getElementById('language').value=localStorage.getItem('mydayLanguage')||'pt';
-
-applyTheme();
-
-render();
-
-renderNotes();
+showTasks();
 
 </script>
 
