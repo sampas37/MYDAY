@@ -6,337 +6,187 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MYDAY</title>
 <style>
-:root {
-  --bg: #f3f5f9;
-  --panel: #ffffff;
-  --text: #172033;
-  --muted: #6b7280;
-  --accent: #5965e8;
-  --line: #e5e9f0;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 18px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-}
-body.dark {
-  --bg: #101522;
-  --panel: #1a2232;
-  --text: #f4f6fb;
-  --muted: #aab3c4;
-  --accent: #929aff;
-  --line: #30394b;
-}
-header, main {
-  max-width: 760px;
-  margin: auto;
-}
-header { padding: 15px 0; }
-h1 { margin: 0; font-size: 30px; }
-p { color: var(--muted); }
-nav {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  margin: 20px 0;
-}
-button {
-  border: 0;
-  border-radius: 11px;
-  padding: 12px 15px;
-  background: var(--accent);
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-nav button {
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-nav button.active { background: var(--accent); color: white; }
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  padding: 17px;
-  margin-bottom: 15px;
-}
-.view { display: none; }
-.view.active { display: block; }
-input, textarea, select {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0 15px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-}
-textarea { min-height: 85px; }
-label { font-weight: bold; font-size: 14px; }
-.item {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 13px;
-  margin-top: 10px;
-}
-.item img {
-  max-width: 100%;
-  max-height: 200px;
-  display: block;
-  margin-top: 10px;
-  border-radius: 10px;
-}
-.item a { color: var(--accent); overflow-wrap: anywhere; }
-.muted { color: var(--muted); }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5fb;color:#14213d}
+header{background:#0757b8;color:white;padding:22px;font-size:25px;font-weight:bold}
+main{padding:18px 14px 100px;max-width:650px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{margin-top:12px}
+.card{background:white;padding:18px;border-radius:18px;margin:12px 0;box-shadow:0 3px 12px #00000010}
+.blue{background:#dceaff;text-align:center}
+.time{color:#0757b8;font-weight:bold;margin-top:8px}
+input,textarea,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd6e5;border-radius:10px;font-size:15px}
+textarea{min-height:100px}
+button.add{background:#0877e8;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px 2px}
+nav button{border:0;background:none;color:#65738b;font-size:12px}
+nav button.active{color:#0877e8;font-weight:bold}
+nav span{display:block;font-size:21px;margin-bottom:4px}
 </style>
 </head>
 <body>
-<header>
-  <h1>MYDAY</h1>
-  <p>Organiza o teu dia, ao teu ritmo.</p>
-  <button onclick="toggleTheme()">☾ Alterar tema</button>
-</header>
+
+<header>▦ MYDAY</header>
 
 <main>
-<nav>
-  <button class="active" onclick="showPage('inicio',this)">Início</button>
-  <button onclick="showPage('agenda',this)">Agenda</button>
-  <button onclick="showPage('clientes',this)">Clientes</button>
-  <button onclick="showPage('definicoes',this)">Definições</button>
-</nav>
-
-<section id="inicio" class="view active">
-  <div class="panel">
-    <h2>Bem-vindo à MYDAY!</h2>
-    <p>Organiza tarefas, compromissos, imagens e links num só lugar.</p>
-    <button onclick="showPage('agenda',document.querySelectorAll('nav button')[1])">+ Novo registo</button>
-  </div>
-  <div class="panel">
-    <h2>Os teus próximos registos</h2>
-    <div id="homeList"></div>
-  </div>
+<section id="inicio" class="page active">
+<h2>Início</h2>
+<div class="card blue">
+<h3>O teu dia</h3>
+<p>Organiza as tuas atividades.</p>
+</div>
+<h3>O que devias estar a fazer</h3>
+<div class="card blue">
+<strong>Tarefa atual</strong>
+<p>Consulta a tua Agenda</p>
+<div class="time">Hora de início – Hora de fim</div>
+</div>
+<div class="card blue">
+<strong>Próxima tarefa</strong>
+<p>A tua próxima atividade aparecerá aqui.</p>
+</div>
+<h3>As tuas tarefas</h3>
+<div id="homeTasks"></div>
 </section>
 
-<section id="agenda" class="view">
-  <div class="panel">
-    <h2>Novo registo</h2>
-    <label>O que precisas de apontar?</label>
-    <input id="titulo" placeholder="Escreve aqui...">
-    <label>Data</label>
-    <input id="data" type="date">
-    <label>Hora</label>
-    <input id="hora" type="time">
-    <label>Detalhes</label>
-    <textarea id="detalhes" placeholder="Mais informações..."></textarea>
-    <label>Adicionar link</label>
-    <input id="link" type="url" placeholder="https://...">
-    <label>Adicionar imagem</label>
-    <input id="imagem" type="file" accept="image/*">
-    <button onclick="guardar()">Guardar registo</button>
-  </div>
-  <div class="panel">
-    <h2>Agenda</h2>
-    <div id="lista"></div>
-  </div>
+<section id="agenda" class="page">
+<h2>Agenda</h2>
+<div class="card">
+<h3>Adicionar compromisso</h3>
+<input id="task" placeholder="O que tens para fazer?">
+<input id="date" type="date">
+<div style="display:flex;gap:8px">
+<input id="start" type="time">
+<input id="end" type="time">
+</div>
+<button class="add" onclick="addTask()">Guardar na Agenda</button>
+</div>
+<div id="taskList"></div>
 </section>
 
-<section id="clientes" class="view">
-  <div class="panel">
-    <h2>Adicionar cliente</h2>
-    <label>Nome</label>
-    <input id="nomeCliente" placeholder="Nome">
-    <label>Notas</label>
-    <textarea id="notasCliente"></textarea>
-    <label>Link</label>
-    <input id="linkCliente" type="url" placeholder="https://...">
-    <button onclick="guardarCliente()">Guardar cliente</button>
-  </div>
-  <div class="panel">
-    <h2>Clientes guardados</h2>
-    <div id="listaClientes"></div>
-  </div>
+<section id="notas" class="page">
+<h2>Notas</h2>
+<div class="card">
+<p>O que queres guardar?</p>
+<textarea id="note" placeholder="Escreve aqui a tua nota..."></textarea>
+<button class="add" onclick="addNote()">Guardar nota</button>
+</div>
+<div id="noteList"></div>
 </section>
 
-<section id="definicoes" class="view">
-  <div class="panel">
-    <h2>Definições</h2>
-    <label>Tema</label>
-    <select id="tema" onchange="aplicarTema()">
-      <option value="auto">Automático</option>
-      <option value="claro">Claro</option>
-      <option value="escuro">Escuro</option>
-    </select>
-    <button onclick="exportar()">Exportar dados</button>
-  </div>
+<section id="registos" class="page">
+<h2>Registos</h2>
+<div class="card">
+<h3>Guardar imagens</h3>
+<input type="file" accept="image/*" multiple>
+<h3>Guardar links</h3>
+<input id="link" type="url" placeholder="Coloca aqui um link">
+<button class="add" onclick="addLink()">Guardar link</button>
+<div id="linkList"></div>
+</div>
+</section>
+
+<section id="definicoes" class="page">
+<h2>Definições</h2>
+<div class="card">
+<label>Tema</label>
+<select id="theme" onchange="changeTheme()">
+<option value="light">Claro</option>
+<option value="dark">Escuro</option>
+<option value="auto">Automático</option>
+</select>
+<label>Idioma</label>
+<select>
+<option>Português (Portugal)</option>
+<option>Português (Brasil)</option>
+<option>English (UK)</option>
+<option>English (US)</option>
+</select>
+<label>País / Região</label>
+<select>
+<option>Portugal</option>
+<option>Brasil</option>
+<option>Reino Unido</option>
+</select>
+</div>
 </section>
 </main>
 
+<nav>
+<button class="active" onclick="showPage('inicio',this)"><span>⌂</span>Início</button>
+<button onclick="showPage('agenda',this)"><span>▦</span>Agenda</button>
+<button onclick="showPage('notas',this)"><span>✎</span>Notas</button>
+<button onclick="showPage('registos',this)"><span>▧</span>Registos</button>
+<button onclick="showPage('definicoes',this)"><span>⚙</span>Definições</button>
+</nav>
+
 <script>
-let registos = JSON.parse(localStorage.getItem('myday_registos') || '[]');
-let clientes = JSON.parse(localStorage.getItem('myday_clientes') || '[]');
+let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+let notes=JSON.parse(localStorage.getItem('notes')||'[]');
+let links=JSON.parse(localStorage.getItem('links')||'[]');
 
-function guardarDados() {
-  localStorage.setItem('myday_registos', JSON.stringify(registos));
-  localStorage.setItem('myday_clientes', JSON.stringify(clientes));
-  atualizar();
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
 }
 
-function escapar(s='') {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  })[c]);
+function addTask(){
+ const name=document.getElementById('task').value.trim();
+ const date=document.getElementById('date').value;
+ const start=document.getElementById('start').value;
+ const end=document.getElementById('end').value;
+ if(!name||!date||!start||!end){alert('Preenche os dados do compromisso.');return;}
+ tasks.push({name,date,start,end});
+ localStorage.setItem('tasks',JSON.stringify(tasks));
+ document.getElementById('task').value='';
+ renderTasks();
 }
 
-function showPage(id,botao) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  botao.classList.add('active');
+function renderTasks(){
+ const html=tasks.map(t=>`<div class="card"><b>${escapeHTML(t.name)}</b><p>${t.date}</p><div class="time">${t.start} – ${t.end}</div></div>`).join('');
+ document.getElementById('taskList').innerHTML=html||'<p>Ainda não tens compromissos.</p>';
+ document.getElementById('homeTasks').innerHTML=html;
 }
-
-function guardar() {
-  const titulo = document.getElementById('titulo').value.trim();
-  if (!titulo) {
-    alert('Escreve o que queres apontar.');
-    return;
-  }
-
-  const ficheiro = document.getElementById('imagem').files[0];
-
-  function concluir(imagem) {
-    const link = document.getElementById('link').value.trim();
-    if (link && !/^https?:\/\//i.test(link)) {
-      alert('O link deve começar por https:// ou http://');
-      return;
-    }
-
-    registos.push({
-      id: Date.now(),
-      titulo,
-      data: document.getElementById('data').value,
-      hora: document.getElementById('hora').value,
-      detalhes: document.getElementById('detalhes').value,
-      link,
-      imagem
-    });
-
-    ['titulo','data','hora','detalhes','link','imagem'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    guardarDados();
-    alert('Registo guardado!');
-  }
-
-  if (ficheiro) {
-    if (!ficheiro.type.startsWith('image/') || ficheiro.size > 1500000) {
-      alert('Escolhe uma imagem com menos de 1,5 MB.');
-      return;
-    }
-    const leitor = new FileReader();
-    leitor.onload = () => concluir(leitor.result);
-    leitor.readAsDataURL(ficheiro);
-  } else {
-    concluir('');
-  }
+function addNote(){
+ const value=document.getElementById('note').value.trim();
+ if(!value)return;
+ notes.unshift(value);
+ localStorage.setItem('notes',JSON.stringify(notes));
+ document.getElementById('note').value='';
+ renderNotes();
 }
-
-function guardarCliente() {
-  const nome = document.getElementById('nomeCliente').value.trim();
-  if (!nome) {
-    alert('Escreve o nome do cliente.');
-    return;
-  }
-  const link = document.getElementById('linkCliente').value.trim();
-  if (link && !/^https?:\/\//i.test(link)) {
-    alert('O link deve começar por https:// ou http://');
-    return;
-  }
-  clientes.push({
-    id: Date.now(),
-    nome,
-    notas: document.getElementById('notasCliente').value,
-    link
-  });
-  document.getElementById('nomeCliente').value = '';
-  document.getElementById('notasCliente').value = '';
-  document.getElementById('linkCliente').value = '';
-  guardarDados();
+function renderNotes(){
+ document.getElementById('noteList').innerHTML=notes.map(n=>`<div class="card">${escapeHTML(n)}</div>`).join('');
 }
-
-function apagarRegisto(id) {
-  registos = registos.filter(r => r.id !== id);
-  guardarDados();
+function addLink(){
+ const value=document.getElementById('link').value.trim();
+ if(!value)return;
+ try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))throw new Error();}
+ catch{alert('Introduz um link válido.');return;}
+ links.unshift(value);
+ localStorage.setItem('links',JSON.stringify(links));
+ document.getElementById('link').value='';
+ renderLinks();
 }
-
-function apagarCliente(id) {
-  clientes = clientes.filter(c => c.id !== id);
-  guardarDados();
+function renderLinks(){
+ document.getElementById('linkList').innerHTML=links.map(l=>`<div class="card"><a href="${escapeHTML(l)}" target="_blank" rel="noopener">${escapeHTML(l)}</a></div>`).join('');
 }
-
-function atualizar() {
-  const ordenados = [...registos].sort((a,b) => (a.data || '9999').localeCompare(b.data || '9999'));
-  const html = ordenados.map(r => {
-    let link = '';
-    try {
-      const u = new URL(r.link);
-      if (['http:','https:'].includes(u.protocol)) link = u.href;
-    } catch(e) {}
-    return `<article class="item">
-      <b>${escapar(r.titulo)}</b>
-      <p>${escapar(r.data)} ${escapar(r.hora)}</p>
-      <p>${escapar(r.detalhes)}</p>
-      ${link ? `<a href="${escapar(link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}
-      ${r.imagem ? `<img src="${r.imagem}" alt="Imagem anexada">` : ''}
-      <p><button onclick="apagarRegisto(${r.id})">Apagar</button></p>
-    </article>`;
-  }).join('') || '<p class="muted">Ainda não há registos.</p>';
-
-  document.getElementById('lista').innerHTML = html;
-  document.getElementById('homeList').innerHTML = html;
-
-  document.getElementById('listaClientes').innerHTML =
-    clientes.map(c => `<article class="item">
-      <b>${escapar(c.nome)}</b>
-      <p>${escapar(c.notas)}</p>
-      ${c.link ? `<a href="${escapar(c.link)}" target="_blank" rel="noopener">Abrir link ↗</a>` : ''}
-      <p><button onclick="apagarCliente(${c.id})">Apagar</button></p>
-    </article>`).join('') || '<p class="muted">Ainda não há clientes.</p>';
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
-function toggleTheme() {
-  document.body.classList.toggle('dark');
+function changeTheme(){
+ const v=document.getElementById('theme').value;
+ const dark=v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ document.body.style.background=dark?'#10182b':'#f2f5fb';
+ document.body.style.color=dark?'#f3f6ff':'#14213d';
+ document.querySelectorAll('.card').forEach(c=>c.style.background=dark?'#1c2942':'white');
 }
-
-function aplicarTema() {
-  const tema = document.getElementById('tema').value;
-  document.body.classList.toggle('dark',
-    tema === 'escuro' ||
-    (tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
-  );
-}
-
-function exportar() {
-  const ficheiro = new Blob(
-    [JSON.stringify({registos,clientes},null,2)],
-    {type:'application/json'}
-  );
-  const url = URL.createObjectURL(ficheiro);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'myday-dados.json';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-atualizar();
+renderTasks();
+renderNotes();
+renderLinks();
 </script>
 </body>
 </html>
