@@ -3,190 +3,434 @@
 <html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef4ff">
 <title>MYDAY</title>
 <style>
+:root{--bg:#f5f7fb;--panel:#fff;--text:#172033;--muted:#718096;--blue:#3478e5;--blue-soft:#e8f0ff;--line:#e4e9f2;--green:#168653;--shadow:0 8px 26px rgba(29,55,96,.07)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f5fb;color:#14213d}
-header{background:#0757b8;color:white;padding:22px;font-size:25px;font-weight:bold}
-main{padding:18px 14px 100px;max-width:650px;margin:auto}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:90px}
+.top{padding:24px 20px 14px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:27px;font-weight:850;letter-spacing:1.5px;color:var(--blue)}
+.sub{font-size:13px;color:var(--muted);margin-top:3px}
+main{padding:0 16px}
 .page{display:none}
 .page.active{display:block}
-h2{margin-top:12px}
-.card{background:white;padding:18px;border-radius:18px;margin:12px 0;box-shadow:0 3px 12px #00000010}
-.blue{background:#dceaff;text-align:center}
-.time{color:#0757b8;font-weight:bold;margin-top:8px}
-input,textarea,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd6e5;border-radius:10px;font-size:15px}
-textarea{min-height:100px}
-button.add{background:#0877e8;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:bold}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px 2px}
-nav button{border:0;background:none;color:#65738b;font-size:12px}
-nav button.active{color:#0877e8;font-weight:bold}
-nav span{display:block;font-size:21px;margin-bottom:4px}
+.section-title{font-size:23px;font-weight:800;margin:12px 4px 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:12px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+.entry{background:var(--blue-soft);border-radius:17px;padding:15px 16px;margin:10px 0}
+.entry .time{font-size:15px;font-weight:700;color:var(--text)}
+.entry .name{font-size:20px;font-weight:750;color:var(--blue);margin-top:8px}
+.entry.available{background:#edf5ff}
+.entry.available .name{color:var(--blue)}
+.entry .place{font-size:13px;color:var(--muted);margin-top:5px}
+.yearbar{display:flex;align-items:center;justify-content:center;gap:28px;padding:10px 0 15px}
+.yearbar button,.monthnav button{border:0;background:var(--blue-soft);color:var(--blue);width:42px;height:42px;border-radius:50%;font-size:25px;cursor:pointer}
+.yearbar strong{font-size:27px;color:var(--blue);min-width:76px;text-align:center}
+.agenda-day{font-size:22px;font-weight:800;margin:4px 0 15px}
+.month-area{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.monthnav strong{font-size:19px}
+.monthnav .arrows{display:flex;gap:8px}
+.monthnav button{width:34px;height:34px;font-size:20px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.week div{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:7px 0}
+.day{min-height:40px;border-radius:11px;display:grid;place-items:center;font-size:14px;cursor:pointer}
+.day.selected{background:var(--blue);color:white;font-weight:800}
+.day.today:not(.selected){outline:2px solid var(--blue)}
+.day.empty{cursor:default}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px max(8px,env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:7px 2px;cursor:pointer}
+.nav button .ico{display:block;font-size:21px;margin-bottom:3px}
+.nav button.active{color:var(--blue);font-weight:800}
+button.primary{border:0;background:var(--blue);color:#fff;border-radius:13px;padding:13px 17px;font-size:15px;font-weight:750;cursor:pointer;width:100%}
+button.secondary{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 13px;font-weight:650;cursor:pointer}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);color:var(--text);font:inherit;margin:6px 0 13px}
+label{font-size:13px;font-weight:700;color:var(--muted)}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.record{border:1px solid var(--line);padding:13px;border-radius:14px;margin:9px 0}
+.record strong{display:block;margin-bottom:4px}
+.filelabel{display:block;border:1px dashed #9ab8ec;border-radius:14px;padding:18px;text-align:center;color:var(--blue);font-weight:700;margin:7px 0 14px}
+.filelabel input{display:none}
+.note{white-space:pre-wrap}
+.settingline{padding:13px 0;border-bottom:1px solid var(--line)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.pill{display:inline-block;background:#e6f6ed;color:var(--green);font-size:12px;font-weight:800;padding:5px 9px;border-radius:30px}
+body.dark{--bg:#111827;--panel:#1c2738;--text:#f2f5fb;--muted:#a5b1c4;--blue-soft:#233b61;--line:#334155;--shadow:none}
+body.dark .nav{background:rgba(28,39,56,.96)}
+body.dark .entry.available{background:#233b61}
+@media(min-width:600px){main{padding:0 24px}.top{padding-left:24px;padding-right:24px}.day{min-height:48px}}
 </style>
 </head>
 <body>
-
-<header>▦ MYDAY</header>
-
+<div class="app">
+<header class="top">
+<div>
+<div class="brand">MYDAY</div>
+<div class="sub">O teu dia, organizado.</div>
+</div>
+<div class="small" id="todayLabel"></div>
+</header>
 <main>
-<section id="inicio" class="page active">
-<h2>Início</h2>
-<div class="card blue">
-<h3>O teu dia</h3>
-<p>Organiza as tuas atividades.</p>
+<section class="page active" id="home">
+<div class="section-title">Início</div>
+<div class="card">
+<div style="font-weight:800;font-size:18px;margin-bottom:8px">O que devias estar a fazer</div>
+<div id="nextCards"></div>
 </div>
-<h3>O que devias estar a fazer</h3>
-<div class="card blue">
-<strong>Tarefa atual</strong>
-<p>Consulta a tua Agenda</p>
-<div class="time">Hora de início – Hora de fim</div>
-</div>
-<div class="card blue">
-<strong>Próxima tarefa</strong>
-<p>A tua próxima atividade aparecerá aqui.</p>
-</div>
-<h3>As tuas tarefas</h3>
-<div id="homeTasks"></div>
+<div class="section-title">Hoje</div>
+<div id="todayList"></div>
 </section>
 
-<section id="agenda" class="page">
-<h2>Agenda</h2>
+<section class="page" id="agenda">
+<div class="section-title">Agenda</div>
 <div class="card">
-<h3>Adicionar compromisso</h3>
-<input id="task" placeholder="O que tens para fazer?">
-<input id="date" type="date">
-<div style="display:flex;gap:8px">
-<input id="start" type="time">
-<input id="end" type="time">
+<div class="yearbar">
+<button aria-label="Ano anterior" onclick="changeYear(-1)">‹</button>
+<strong id="yearTop">2026</strong>
+<button aria-label="Ano seguinte" onclick="changeYear(1)">›</button>
 </div>
-<button class="add" onclick="addTask()">Guardar na Agenda</button>
+<div class="agenda-day" id="dayHeading"></div>
+<div id="dayEntries"></div>
+<div class="month-area" id="monthArea">
+<div class="monthnav">
+<strong id="monthBottom">Dezembro 2026</strong>
+<div class="arrows">
+<button aria-label="Mês anterior" onclick="changeMonth(-1)">‹</button>
+<button aria-label="Mês seguinte" onclick="changeMonth(1)">›</button>
 </div>
-<div id="taskList"></div>
-</section>
-
-<section id="notas" class="page">
-<h2>Notas</h2>
-<div class="card">
-<p>O que queres guardar?</p>
-<textarea id="note" placeholder="Escreve aqui a tua nota..."></textarea>
-<button class="add" onclick="addNote()">Guardar nota</button>
 </div>
-<div id="noteList"></div>
-</section>
-
-<section id="registos" class="page">
-<h2>Registos</h2>
-<div class="card">
-<h3>Guardar imagens</h3>
-<input type="file" accept="image/*" multiple>
-<h3>Guardar links</h3>
-<input id="link" type="url" placeholder="Coloca aqui um link">
-<button class="add" onclick="addLink()">Guardar link</button>
-<div id="linkList"></div>
+<div class="week">
+<div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div><div>Dom</div>
+</div>
+<div class="days" id="monthDays"></div>
+</div>
 </div>
 </section>
 
-<section id="definicoes" class="page">
-<h2>Definições</h2>
+<section class="page" id="notes">
+<div class="section-title">Notas</div>
 <div class="card">
-<label>Tema</label>
-<select id="theme" onchange="changeTheme()">
-<option value="light">Claro</option>
-<option value="dark">Escuro</option>
-<option value="auto">Automático</option>
+<label for="noteInput">Novo apontamento</label>
+<textarea id="noteInput" placeholder="Escreve aqui ou dita o teu apontamento..."></textarea>
+<button class="primary" onclick="saveNote()">Guardar nota</button>
+</div>
+<div class="section-title">Os teus apontamentos</div>
+<div id="notesList"></div>
+</section>
+
+<section class="page" id="records">
+<div class="section-title">Registos</div>
+<div class="card">
+<div style="font-weight:800;font-size:18px">Adicionar informação</div>
+<p class="small">Coloca uma imagem ou um link. Nesta versão de demonstração, os dados da imagem/link ainda precisam de ser confirmados manualmente.</p>
+<label class="filelabel">＋ Escolher imagem ou ficheiro
+<input type="file" id="recordFile" accept="image/*,.pdf">
+</label>
+<label for="recordLink">Ou coloca um link</label>
+<input id="recordLink" type="url" placeholder="https://...">
+<label for="recordDescription">O que contém esta informação?</label>
+<input id="recordDescription" placeholder="Ex.: horário, compromisso, atividade...">
+<button class="secondary" style="width:100%" onclick="saveRecord()">Guardar em Registos</button>
+</div>
+<div class="card">
+<div style="font-weight:800;font-size:18px;margin-bottom:12px">Preparar evento para a Agenda</div>
+<p class="small">Depois de confirmares o que queres adicionar, preenche os dados reconhecidos.</p>
+<label for="eventName">Nome do evento</label>
+<input id="eventName" placeholder="Nome da atividade ou compromisso">
+<div class="row">
+<div><label for="eventDate">Data</label><input type="date" id="eventDate"></div>
+<div><label for="eventPlace">Local (se existir)</label><input id="eventPlace" placeholder="Local"></div>
+</div>
+<div class="row">
+<div><label for="eventStart">Começa</label><input type="time" id="eventStart" value="09:00"></div>
+<div><label for="eventEnd">Termina</label><input type="time" id="eventEnd" value="10:00"></div>
+</div>
+<button class="primary" onclick="addEvent()">Adicionar evento à Agenda</button>
+</div>
+<div class="section-title">Itens guardados</div>
+<div id="recordsList"></div>
+</section>
+
+<section class="page" id="settings">
+<div class="section-title">Definições</div>
+<div class="card">
+<div class="settingline">
+<label for="theme">Aparência</label>
+<select id="theme" onchange="setTheme(this.value)">
+<option value="auto">Automática</option>
+<option value="light">Clara</option>
+<option value="dark">Escura</option>
 </select>
-<label>Idioma</label>
-<select>
-<option>Português (Portugal)</option>
-<option>Português (Brasil)</option>
-<option>English (UK)</option>
-<option>English (US)</option>
+</div>
+<div class="settingline">
+<label for="language">Idioma</label>
+<select id="language">
+<option>Português</option><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option>
 </select>
-<label>País / Região</label>
-<select>
-<option>Portugal</option>
-<option>Brasil</option>
-<option>Reino Unido</option>
+</div>
+<div class="settingline">
+<label for="country">País / região dos feriados</label>
+<select id="country">
+<option>Portugal</option><option>Brasil</option><option>United Kingdom</option><option>United States</option>
 </select>
+</div>
+<p class="small">As opções de idioma e feriados são demonstrativas nesta versão. A ligação a traduções e calendários oficiais será necessária para as ativar.</p>
 </div>
 </section>
 </main>
+</div>
 
-<nav>
-<button class="active" onclick="showPage('inicio',this)"><span>⌂</span>Início</button>
-<button onclick="showPage('agenda',this)"><span>▦</span>Agenda</button>
-<button onclick="showPage('notas',this)"><span>✎</span>Notas</button>
-<button onclick="showPage('registos',this)"><span>▧</span>Registos</button>
-<button onclick="showPage('definicoes',this)"><span>⚙</span>Definições</button>
+<nav class="nav">
+<div class="navinner">
+<button class="active" onclick="showPage('home',this)"><span class="ico">⌂</span>Início</button>
+<button onclick="showPage('agenda',this)"><span class="ico">▦</span>Agenda</button>
+<button onclick="showPage('notes',this)"><span class="ico">▤</span>Notas</button>
+<button onclick="showPage('records',this)"><span class="ico">＋</span>Registos</button>
+<button onclick="showPage('settings',this)"><span class="ico">⚙</span>Definições</button>
+</div>
 </nav>
 
 <script>
-let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
-let notes=JSON.parse(localStorage.getItem('notes')||'[]');
-let links=JSON.parse(localStorage.getItem('links')||'[]');
+const $=id=>document.getElementById(id);
+const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const dayNames=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+
+let selected=new Date();
+selected.setHours(0,0,0,0);
+
+let events=JSON.parse(localStorage.getItem('myday_events')||'[]');
+let notes=JSON.parse(localStorage.getItem('myday_notes')||'[]');
+let records=JSON.parse(localStorage.getItem('myday_records')||'[]');
+
+function iso(d){
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function save(){
+localStorage.setItem('myday_events',JSON.stringify(events));
+localStorage.setItem('myday_notes',JSON.stringify(notes));
+localStorage.setItem('myday_records',JSON.stringify(records));
+}
 
 function showPage(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+if(id==='agenda')renderAgenda();
 }
 
-function addTask(){
- const name=document.getElementById('task').value.trim();
- const date=document.getElementById('date').value;
- const start=document.getElementById('start').value;
- const end=document.getElementById('end').value;
- if(!name||!date||!start||!end){alert('Preenche os dados do compromisso.');return;}
- tasks.push({name,date,start,end});
- localStorage.setItem('tasks',JSON.stringify(tasks));
- document.getElementById('task').value='';
- renderTasks();
+function changeYear(delta){
+selected.setFullYear(selected.getFullYear()+delta);
+renderAgenda();
 }
 
-function renderTasks(){
- const html=tasks.map(t=>`<div class="card"><b>${escapeHTML(t.name)}</b><p>${t.date}</p><div class="time">${t.start} – ${t.end}</div></div>`).join('');
- document.getElementById('taskList').innerHTML=html||'<p>Ainda não tens compromissos.</p>';
- document.getElementById('homeTasks').innerHTML=html;
+function changeMonth(delta){
+selected.setMonth(selected.getMonth()+delta);
+renderAgenda();
 }
-function addNote(){
- const value=document.getElementById('note').value.trim();
- if(!value)return;
- notes.unshift(value);
- localStorage.setItem('notes',JSON.stringify(notes));
- document.getElementById('note').value='';
- renderNotes();
+
+function renderAgenda(){
+const y=selected.getFullYear(),m=selected.getMonth(),d=selected.getDate();
+
+$('yearTop').textContent=y;
+$('monthBottom').textContent=monthNames[m]+' '+y;
+
+$('dayHeading').textContent=
+dayNames[selected.getDay()].replace(/^./,c=>c.toUpperCase())+
+', '+d+' de '+monthNames[m].toLowerCase();
+
+const todays=events.filter(e=>e.date===iso(selected))
+.sort((a,b)=>a.start.localeCompare(b.start));
+
+let html='',cursor=8*60;
+const endDay=20*60;
+
+const mins=t=>{
+let [h,mi]=t.split(':').map(Number);
+return h*60+mi;
+};
+
+todays.forEach(e=>{
+let st=mins(e.start),en=mins(e.end);
+if(st>cursor)html+=available(cursor,st);
+html+=entry(e.start+' – '+e.end,e.name,e.place,false);
+cursor=Math.max(cursor,en);
+});
+
+if(cursor<endDay)html+=available(cursor,endDay);
+if(!html)html=available(8*60,20*60);
+
+$('dayEntries').innerHTML=html;
+
+const first=new Date(y,m,1);
+const offset=(first.getDay()+6)%7;
+const days=new Date(y,m+1,0).getDate();
+
+let grid='';
+for(let i=0;i<offset;i++)grid+='<div class="day empty"></div>';
+
+for(let n=1;n<=days;n++){
+let date=new Date(y,m,n),cls='day';
+if(n===d)cls+=' selected';
+if(iso(date)===iso(new Date()))cls+=' today';
+grid+=`<div class="${cls}" onclick="selectDay(${y},${m},${n})">${n}</div>`;
 }
-function renderNotes(){
- document.getElementById('noteList').innerHTML=notes.map(n=>`<div class="card">${escapeHTML(n)}</div>`).join('');
+$('monthDays').innerHTML=grid;
 }
-function addLink(){
- const value=document.getElementById('link').value.trim();
- if(!value)return;
- try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))throw new Error();}
- catch{alert('Introduz um link válido.');return;}
- links.unshift(value);
- localStorage.setItem('links',JSON.stringify(links));
- document.getElementById('link').value='';
- renderLinks();
+
+function available(a,b){
+let f=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+return entry(f(a)+' – '+f(b),'Disponível','',true);
 }
-function renderLinks(){
- document.getElementById('linkList').innerHTML=links.map(l=>`<div class="card"><a href="${escapeHTML(l)}" target="_blank" rel="noopener">${escapeHTML(l)}</a></div>`).join('');
+
+function entry(time,name,place,isAvailable){
+return `<div class="entry ${isAvailable?'available':''}">
+<div class="time">${time}</div>
+<div class="name">${escapeHtml(name)}</div>
+${place?`<div class="place">${escapeHtml(place)}</div>`:''}
+</div>`;
 }
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function selectDay(y,m,d){
+selected=new Date(y,m,d);
+renderAgenda();
 }
-function changeTheme(){
- const v=document.getElementById('theme').value;
- const dark=v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
- document.body.style.background=dark?'#10182b':'#f2f5fb';
- document.body.style.color=dark?'#f3f6ff':'#14213d';
- document.querySelectorAll('.card').forEach(c=>c.style.background=dark?'#1c2942':'white');
+
+function addEvent(){
+let name=$('eventName').value.trim();
+let date=$('eventDate').value;
+let start=$('eventStart').value;
+let end=$('eventEnd').value;
+let place=$('eventPlace').value.trim();
+
+if(!name||!date||!start||!end){
+alert('Preenche o nome, a data e os horários.');
+return;
 }
-renderTasks();
+if(end<=start){
+alert('A hora de fim tem de ser posterior à hora de início.');
+return;
+}
+
+events.push({name,date,start,end,place});
+save();
+selected=new Date(date+'T00:00:00');
+$('eventName').value='';
+$('eventPlace').value='';
+renderAll();
+alert('Evento adicionado à Agenda.');
+}
+
+function saveNote(){
+let t=$('noteInput').value.trim();
+if(!t)return;
+notes.unshift({text:t,created:new Date().toLocaleString('pt-PT')});
+$('noteInput').value='';
+save();
 renderNotes();
-renderLinks();
+}
+
+function saveRecord(){
+let file=$('recordFile').files[0];
+let link=$('recordLink').value.trim();
+let desc=$('recordDescription').value.trim();
+
+if(!file&&!link&&!desc){
+alert('Adiciona uma imagem, um link ou uma descrição.');
+return;
+}
+
+records.unshift({
+name:file?file.name:(link||'Registo'),
+description:desc,
+link,
+created:new Date().toLocaleString('pt-PT')
+});
+
+$('recordFile').value='';
+$('recordLink').value='';
+$('recordDescription').value='';
+save();
+renderRecords();
+}
+
+function renderNotes(){
+$('notesList').innerHTML=notes.length?
+notes.map(n=>`<div class="record">
+<div class="small">${escapeHtml(n.created)}</div>
+<div class="note">${escapeHtml(n.text)}</div>
+</div>`).join(''):
+'<div class="empty">Ainda não tens notas.</div>';
+}
+
+function renderRecords(){
+$('recordsList').innerHTML=records.length?
+records.map(r=>`<div class="record">
+<strong>${escapeHtml(r.name)}</strong>
+${r.description?`<div>${escapeHtml(r.description)}</div>`:''}
+${r.link?`<a href="${escapeAttr(r.link)}" target="_blank" rel="noopener">Abrir link</a>`:''}
+<div class="small">${escapeHtml(r.created)}</div>
+</div>`).join(''):
+'<div class="empty">Ainda não tens registos.</div>';
+}
+
+function renderHome(){
+let today=iso(new Date());
+let list=events.filter(e=>e.date===today)
+.sort((a,b)=>a.start.localeCompare(b.start));
+
+$('todayList').innerHTML=list.length?
+list.map(e=>entry(e.start+' – '+e.end,e.name,e.place,false)).join(''):
+'<div class="empty">Ainda não há atividades marcadas para hoje.</div>';
+
+let now=new Date();
+let mins=now.getHours()*60+now.getMinutes();
+
+let future=events.filter(e=>
+e.date===today&&
+Number(e.start.slice(0,2))*60+Number(e.start.slice(3))>=mins
+).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,2);
+
+$('nextCards').innerHTML=future.length?
+future.map(e=>entry(e.start+' – '+e.end,e.name,e.place,false)).join(''):
+'<div class="entry available"><div class="name">Disponível</div><div class="small">Não há próximas atividades registadas.</div></div>';
+}
+
+function renderAll(){
+renderAgenda();
+renderNotes();
+renderRecords();
+renderHome();
+}
+
+function setTheme(v){
+document.body.classList.toggle('dark',
+v==='dark'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches));
+localStorage.setItem('myday_theme',v);
+}
+
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+function escapeAttr(s){return escapeHtml(s)}
+
+$('todayLabel').textContent=new Date().toLocaleDateString('pt-PT',{
+weekday:'short',day:'numeric',month:'short'
+});
+$('eventDate').value=iso(new Date());
+$('theme').value=localStorage.getItem('myday_theme')||'auto';
+setTheme($('theme').value);
+renderAll();
 </script>
 </body>
 </html>
