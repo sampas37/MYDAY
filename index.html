@@ -1,508 +1,361 @@
-
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  SafeAreaView, View, Text, TextInput, Pressable,
-  ScrollView, StyleSheet, Alert, Switch
-} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-const STORAGE_KEY = "@myday/data/v1";
-const BLUE = "#65B7FF";
-
-const initialData = {
-  tasks: [],
-  notes: [],
-  records: [],
-  settings: {
-    theme: "Claro",
-    language: "Português",
-    country: "Portugal",
-    voice: "Feminina"
-  }
-};
-
-const tabs = [
-  "Início", "Agenda", "Notas",
-  "Registos", "Assistente", "Definições"
-];
-
-export default function App() {
-  const [tab, setTab] = useState("Início");
-  const [data, setData] = useState(initialData);
-  const [loaded, setLoaded] = useState(false);
-
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [place, setPlace] = useState("");
-  const [note, setNote] = useState("");
-  const [message, setMessage] = useState("");
-  const [editing, setEditing] = useState(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const saved = await AsyncStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          setData({
-            ...initialData,
-            ...parsed,
-            settings: {
-              ...initialData.settings,
-              ...(parsed.settings || {})
-            }
-          });
-        }
-      } catch {
-        Alert.alert("MYDAY", "Não foi possível carregar os dados.");
-      } finally {
-        setLoaded(true);
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (loaded) {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-        .catch(() => Alert.alert("MYDAY", "Erro ao guardar os dados."));
-    }
-  }, [data, loaded]);
-
-  const today = new Date().toISOString().slice(0, 10);
-
-  const todayTasks = useMemo(
-    () => data.tasks
-      .filter(task => task.date === today)
-      .sort((a, b) => a.start.localeCompare(b.start)),
-    [data.tasks, today]
-  );
-
-  const currentAndNext = useMemo(() => {
-    const now = new Date().toTimeString().slice(0, 5);
-    const current = todayTasks.findIndex(
-      task => task.start <= now && task.end >= now
-    );
-    if (current >= 0) return todayTasks.slice(current, current + 2);
-    const next = todayTasks.findIndex(task => task.start > now);
-    return next >= 0 ? todayTasks.slice(next, next + 2) : [];
-  }, [todayTasks]);
-
-  function saveTask() {
-    if (!title.trim() || !date || !start || !end) {
-      Alert.alert("MYDAY", "Preenche o nome, a data e os horários.");
-      return;
-    }
-
-    if (end <= start) {
-      Alert.alert("MYDAY", "A hora de fim deve ser posterior à hora de início.");
-      return;
-    }
-
-    if (editing !== null) {
-      setData(old => ({
-        ...old,
-        tasks: old.tasks.map((task, index) =>
-          index === editing
-            ? { title: title.trim(), date, start, end, place }
-            : task
-        )
-      }));
-      setEditing(null);
-    } else {
-      setData(old => ({
-        ...old,
-        tasks: [...old.tasks, {
-          id: Date.now().toString(),
-          title: title.trim(),
-          date, start, end, place
-        }]
-      }));
-    }
-
-    clearTaskForm();
-  }
-
-  function clearTaskForm() {
-    setTitle("");
-    setDate("");
-    setStart("");
-    setEnd("");
-    setPlace("");
-  }
-
-  function editTask(index) {
-    const task = data.tasks[index];
-    setTitle(task.title);
-    setDate(task.date);
-    setStart(task.start);
-    setEnd(task.end);
-    setPlace(task.place || "");
-    setEditing(index);
-    setTab("Registos");
-  }
-
-  function deleteTask(index) {
-    Alert.alert("Eliminar atividade", "Queres eliminar esta atividade?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Eliminar",
-        style: "destructive",
-        onPress: () => setData(old => ({
-          ...old,
-          tasks: old.tasks.filter((_, i) => i !== index)
-        }))
-      }
-    ]);
-  }
-
-  function saveNote() {
-    if (!note.trim()) return;
-    setData(old => ({
-      ...old,
-      notes: [{
-        id: Date.now().toString(),
-        text: note.trim(),
-        date: new Date().toLocaleString()
-      }, ...old.notes]
-    }));
-    setNote("");
-  }
-
-  function deleteNote(id) {
-    setData(old => ({
-      ...old,
-      notes: old.notes.filter(item => item.id !== id)
-    }));
-  }
-
-  function updateSetting(key, value) {
-    setData(old => ({
-      ...old,
-      settings: { ...old.settings, [key]: value }
-    }));
-  }
-
-  function sendMessage() {
-    if (!message.trim()) return;
-    setMessage("");
-    Alert.alert(
-      "Assistente MYDAY",
-      "A ligação à inteligência artificial ainda precisa de ser configurada."
-    );
-  }
-
-  function Card({ children }) {
-    return <View style={styles.card}>{children}</View>;
-  }
-
-  function Field({ label, value, onChangeText, placeholder }) {
-    return (
-      <View>
-        <Text style={styles.label}>{label}</Text>
-        <TextInput
-          style={styles.input}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder || label}
-          placeholderTextColor="#888"
-        />
-      </View>
-    );
-  }
-
-  function Action({ label, onPress, secondary }) {
-    return (
-      <Pressable
-        onPress={onPress}
-        style={[styles.button, secondary && styles.secondaryButton]}
-      >
-        <Text style={[styles.buttonText, secondary && styles.secondaryText]}>
-          {label}
-        </Text>
-      </Pressable>
-    );
-  }
-
-  function TaskCard({ task, index }) {
-    return (
-      <Card>
-        <Text style={styles.taskTitle}>{task.title}</Text>
-        <Text style={styles.detail}>
-          {task.date} · {task.start} – {task.end}
-        </Text>
-        {!!task.place && <Text style={styles.detail}>{task.place}</Text>}
-        <View style={styles.actions}>
-          <Action label="Editar" secondary onPress={() => editTask(index)} />
-          <Action label="Eliminar" secondary onPress={() => deleteTask(index)} />
-        </View>
-      </Card>
-    );
-  }
-
-  function renderContent() {
-    switch (tab) {
-      case "Início":
-        return (
-          <>
-            <Text style={styles.heading}>O teu dia</Text>
-            {todayTasks.length === 0 ? (
-              <Card><Text>Não tens atividades registadas para hoje.</Text></Card>
-            ) : todayTasks.map((task, index) => (
-              <TaskCard key={task.id || index} task={task} index={data.tasks.indexOf(task)} />
-            ))}
-
-            <Text style={styles.heading}>O que devias estar a fazer</Text>
-            {currentAndNext.length === 0 ? (
-              <Card><Text>Não existem próximas atividades.</Text></Card>
-            ) : currentAndNext.map((task, index) => (
-              <View key={task.id || index} style={styles.blueCard}>
-                <Text style={styles.blueTitle}>{index === 0 ? "Atividade atual / próxima" : "A seguir"}</Text>
-                <Text style={styles.blueName}>{task.title}</Text>
-                <Text>{task.start} – {task.end}</Text>
-              </View>
-            ))}
-          </>
-        );
-
-      case "Agenda": {
-        const days = [...new Set(data.tasks.map(task => task.date))].sort();
-        return (
-          <>
-            <Text style={styles.heading}>Agenda</Text>
-            <Text style={styles.subheading}>Horário do dia</Text>
-            {todayTasks.length === 0
-              ? <Card><Text>Sem atividades para hoje.</Text></Card>
-              : todayTasks.map((task, index) => (
-                <TaskCard key={task.id || index} task={task} index={data.tasks.indexOf(task)} />
-              ))}
-            <Text style={styles.subheading}>Calendário mensal</Text>
-            {days.length === 0
-              ? <Card><Text>Ainda não existem datas na Agenda.</Text></Card>
-              : days.map(day => (
-                <Card key={day}>
-                  <Text style={styles.taskTitle}>{day}</Text>
-                  {data.tasks.filter(task => task.date === day)
-                    .sort((a, b) => a.start.localeCompare(b.start))
-                    .map(task => (
-                      <Text key={task.id} style={styles.detail}>
-                        {task.start} – {task.end} · {task.title}
-                      </Text>
-                    ))}
-                </Card>
-              ))}
-          </>
-        );
-      }
-
-      case "Notas":
-        return (
-          <>
-            <Text style={styles.heading}>Notas</Text>
-            <TextInput
-              style={[styles.input, styles.multiline]}
-              value={note}
-              onChangeText={setNote}
-              placeholder="Escreve ou dita os teus apontamentos..."
-              multiline
-            />
-            <Action label="Guardar nota" onPress={saveNote} />
-            {data.notes.map(item => (
-              <Card key={item.id}>
-                <Text>{item.text}</Text>
-                <Text style={styles.detail}>{item.date}</Text>
-                <Action label="Eliminar nota" secondary onPress={() => deleteNote(item.id)} />
-              </Card>
-            ))}
-          </>
-        );
-
-      case "Registos":
-        return (
-          <>
-            <Text style={styles.heading}>Registos</Text>
-            <Text style={styles.detail}>
-              Regista atividades e organiza os dados para a Agenda.
-            </Text>
-            <Field label="Nome da atividade" value={title} onChangeText={setTitle} />
-            <Field label="Data (AAAA-MM-DD)" value={date} onChangeText={setDate} />
-            <Field label="Hora de início (HH:MM)" value={start} onChangeText={setStart} />
-            <Field label="Hora de fim (HH:MM)" value={end} onChangeText={setEnd} />
-            <Field label="Local" value={place} onChangeText={setPlace} />
-            <Action label={editing !== null ? "Guardar alterações" : "Adicionar à Agenda"} onPress={saveTask} />
-            {editing !== null && (
-              <Action label="Cancelar edição" secondary onPress={() => { clearTaskForm(); setEditing(null); }} />
-            )}
-            <Text style={styles.subheading}>Imagens e links</Text>
-            <Card>
-              <Text>O registo de imagens e a leitura automática de links precisam de integração adicional.</Text>
-            </Card>
-          </>
-        );
-
-      case "Assistente":
-        return (
-          <>
-            <Text style={styles.heading}>Assistente MYDAY</Text>
-            <Card>
-              <Text style={styles.taskTitle}>Olá! Como posso ajudar?</Text>
-              <Text style={styles.detail}>
-                Podes escrever pedidos para organizar a tua agenda e as tuas notas.
-              </Text>
-            </Card>
-            <TextInput
-              style={styles.input}
-              value={message}
-              onChangeText={setMessage}
-              placeholder="Escreve uma mensagem..."
-            />
-            <Action label="Enviar" onPress={sendMessage} />
-            <Card>
-              <Text>A inteligência artificial e a voz precisam de ligação a um serviço externo.</Text>
-            </Card>
-          </>
-        );
-
-      case "Definições":
-        return (
-          <>
-            <Text style={styles.heading}>Definições</Text>
-            <Text style={styles.label}>Aparência</Text>
-            {["Claro", "Escuro", "Automático"].map(value => (
-              <Pressable key={value} onPress={() => updateSetting("theme", value)}>
-                <Card>
-                  <Text>{data.settings.theme === value ? "● " : "○ "}{value}</Text>
-                </Card>
-              </Pressable>
-            ))}
-
-            <Text style={styles.label}>Idioma</Text>
-            {["Português", "English", "Español", "Français", "Deutsch"].map(value => (
-              <Pressable key={value} onPress={() => updateSetting("language", value)}>
-                <Card>
-                  <Text>{data.settings.language === value ? "● " : "○ "}{value}</Text>
-                </Card>
-              </Pressable>
-            ))}
-
-            <Field
-              label="País ou região"
-              value={data.settings.country}
-              onChangeText={value => updateSetting("country", value)}
-            />
-
-            <Text style={styles.label}>Voz do assistente</Text>
-            {["Feminina", "Masculina"].map(value => (
-              <Pressable key={value} onPress={() => updateSetting("voice", value)}>
-                <Card>
-                  <Text>{data.settings.voice === value ? "● " : "○ "}{value}</Text>
-                </Card>
-              </Pressable>
-            ))}
-          </>
-        );
-
-      default:
-        return null;
-    }
-  }
-
-  const dark = data.settings.theme === "Escuro";
-  const palette = dark
-    ? { background: "#15191e", card: "#252c33", text: "#fff", muted: "#c5ccd3" }
-    : { background: "#f2f6fa", card: "#fff", text: "#202833", muted: "#687582" };
-
-  if (!loaded) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text>A carregar MYDAY...</Text>
-      </SafeAreaView>
-    );
-  }
-
-  return (
-    <SafeAreaView style={[styles.container, { backgroundColor: palette.background }]}>
-      <StatusBar barStyle={dark ? "light-content" : "dark-content"} />
-      <View style={styles.header}>
-        <Text style={styles.logo}>MYDAY</Text>
-      </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs}>
-        {tabs.map(item => (
-          <Pressable
-            key={item}
-            onPress={() => setTab(item)}
-            style={[styles.tab, tab === item && styles.activeTab]}
-          >
-            <Text style={[styles.tabText, { color: palette.text }]}>{item}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={{ paddingBottom: 35 }}
-      >
-        <View style={{ color: palette.text }}>
-          {renderContent()}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+ 
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#65B7FF">
+<title>MYDAY</title>
+<style>
+:root {
+  --blue:#65B7FF;
+  --bg:#F3F7FB;
+  --card:#FFFFFF;
+  --text:#243447;
+  --muted:#718096;
+  --line:#E1EAF2;
 }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+body.dark{--bg:#151B22;--card:#222C36;--text:#F2F6FA;--muted:#B3C0CC;--line:#394653}
+header{background:var(--blue);padding:20px;text-align:center;color:#17334B}
+header h1{margin:0;font-size:28px;letter-spacing:2px}
+header p{margin:5px 0 0;font-size:12px}
+nav{display:flex;overflow-x:auto;background:var(--card);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:1;min-width:90px;padding:15px 8px;border:0;background:transparent;color:var(--text);font-weight:bold}
+nav button.active{border-bottom:3px solid var(--blue);color:#2788D0}
+main{max-width:900px;margin:auto;padding:18px}
+section{display:none}
+section.active{display:block}
+h2{font-size:23px;margin:8px 0 18px}
+h3{font-size:18px;margin:22px 0 12px}
+.card{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:15px;margin-bottom:12px}
+.blue-card{background:#DCEEFF;padding:17px;border-radius:15px;margin-bottom:12px;color:#183B56}
+.blue-card strong{display:block;font-size:20px;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+label{display:block;font-weight:bold;font-size:14px;margin-top:12px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit}
+textarea{min-height:100px;resize:vertical}
+button.action{background:var(--blue);border:0;border-radius:9px;padding:12px 15px;font-weight:bold;color:#17334B;margin:5px 5px 5px 0;cursor:pointer}
+button.secondary{background:#E7F1FA;color:#24445E}
+button.danger{background:#FFE3E3;color:#A32929}
+.event-title{font-size:17px;font-weight:bold}
+.event-time{color:var(--muted);font-size:14px;margin-top:5px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.calendar-head button{border:0;background:#DCEEFF;padding:10px 13px;border-radius:9px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar-grid div{min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px}
+.weekday{color:var(--muted);font-weight:bold}
+.day{background:var(--card);border:1px solid var(--line);cursor:pointer}
+.day.selected{background:var(--blue);color:#17334B;font-weight:bold}
+.day.has-event{border:2px solid #65B7FF}
+.empty{text-align:center;color:var(--muted);padding:18px}
+.chat{max-height:300px;overflow:auto}
+.chat-message{padding:12px;background:#DCEEFF;color:#183B56;border-radius:12px;margin:8px 0}
+.chat-message.user{background:var(--card);color:var(--text);border:1px solid var(--line)}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>MYDAY</h1>
+<p>Organiza o teu dia. Simplifica a tua vida.</p>
+</header>
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f2f6fa" },
-  header: {
-    backgroundColor: BLUE,
-    padding: 18,
-    alignItems: "center"
-  },
-  logo: { fontSize: 27, fontWeight: "bold", color: "#102b42" },
-  tabs: { flexGrow: 0, backgroundColor: "#fff" },
-  tab: { paddingVertical: 15, paddingHorizontal: 13 },
-  activeTab: { borderBottomWidth: 3, borderBottomColor: BLUE },
-  tabText: { fontWeight: "600", fontSize: 13 },
-  content: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
-  heading: { fontSize: 23, fontWeight: "bold", marginBottom: 15, color: "#65B7FF" },
-  subheading: { fontSize: 18, fontWeight: "bold", marginTop: 20, marginBottom: 10 },
-  card: {
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 14,
-    marginBottom: 12
-  },
-  blueCard: {
-    backgroundColor: "#c8e6ff",
-    padding: 17,
-    borderRadius: 14,
-    marginBottom: 12
-  },
-  blueTitle: { fontSize: 13, fontWeight: "bold", color: "#315c7d" },
-  blueName: { fontSize: 20, fontWeight: "bold", marginVertical: 7, color: "#183b56" },
-  taskTitle: { fontSize: 17, fontWeight: "bold", color: "#263746" },
-  detail: { color: "#687582", marginTop: 5 },
-  label: { fontWeight: "600", marginTop: 12, marginBottom: 4, color: "#3d5263" },
-  input: {
-    backgroundColor: "#fff",
-    padding: 13,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: "#d8e0e8",
-    marginVertical: 7,
-    color: "#202833"
-  },
-  multiline: { minHeight: 120, textAlignVertical: "top" },
-  button: {
-    backgroundColor: BLUE,
-    padding: 13,
-    borderRadius: 10,
-    alignItems: "center",
-    marginVertical: 6
-  },
-  secondaryButton: { backgroundColor: "#e7edf3" },
-  buttonText: { color: "#17354c", fontWeight: "bold" },
-  secondaryText: { color: "#354b5d" },
-  actions: { flexDirection: "row", gap: 8, marginTop: 10 }
+<nav id="navigation"></nav>
+
+<main>
+<section id="inicio" class="active">
+<h2>O teu dia</h2>
+<div id="listaHoje"></div>
+<h3>O que devias estar a fazer</h3>
+<div id="proximas"></div>
+</section>
+
+<section id="agenda">
+<h2>Agenda</h2>
+<div class="calendar-head">
+<button onclick="changeYear(-1)">‹</button>
+<strong id="yearTop"></strong>
+<button onclick="changeYear(1)">›</button>
+</div>
+<div class="calendar-head">
+<button onclick="changeMonth(-1)">‹</button>
+<strong id="monthTitle"></strong>
+<button onclick="changeMonth(1)">›</button>
+</div>
+<div class="calendar-grid" id="calendar"></div>
+<h3 id="selectedTitle"></h3>
+<div id="dayEvents"></div>
+</section>
+
+<section id="notas">
+<h2>Notas</h2>
+<label>Nova nota</label>
+<textarea id="noteText" placeholder="Escreve os teus apontamentos..."></textarea>
+<button class="action" onclick="saveNote()">Guardar nota</button>
+<div id="notesList"></div>
+</section>
+
+<section id="registos">
+<h2>Registos</h2>
+<p class="muted">Adiciona atividades, imagens e links. As atividades escolhidas passam para a Agenda.</p>
+<form id="eventForm">
+<input type="hidden" id="editId">
+<label>Nome da atividade</label>
+<input id="eventName" required placeholder="Nome">
+<label>Data</label>
+<input id="eventDate" type="date" required>
+<div class="row">
+<div><label>Início</label><input id="eventStart" type="time" required></div>
+<div><label>Fim</label><input id="eventEnd" type="time" required></div>
+</div>
+<label>Local</label>
+<input id="eventPlace" placeholder="Local (opcional)">
+<button class="action" type="submit" id="saveEventButton">Adicionar à Agenda</button>
+<button class="action secondary" type="button" onclick="clearForm()">Limpar</button>
+</form>
+<hr>
+<h3>Adicionar imagem ou documento</h3>
+<input type="file" id="recordFile" accept="image/*,.pdf">
+<div id="filePreview"></div>
+<label>Link</label>
+<input id="recordLink" type="url" placeholder="https://...">
+<button class="action" onclick="saveRecord()">Guardar registo</button>
+<div id="recordsList"></div>
+</section>
+
+<section id="assistente">
+<h2>Assistente MYDAY</h2>
+<div class="card">
+<strong>Olá! Sou o assistente MYDAY.</strong>
+<p class="muted">Posso ajudar-te a organizar o teu dia. A ligação a uma inteligência artificial externa ainda precisa de configuração.</p>
+</div>
+<div class="chat" id="chatMessages"></div>
+<input id="chatInput" placeholder="Escreve uma mensagem...">
+<button class="action" onclick="sendMessage()">Enviar</button>
+<button class="action secondary" onclick="startVoice()">Falar</button>
+</section>
+
+<section id="definicoes">
+<h2>Definições</h2>
+<label>Aparência</label>
+<select id="themeSetting" onchange="setTheme(this.value)">
+<option>Claro</option><option>Escuro</option><option>Automático</option>
+</select>
+<label>Idioma</label>
+<select id="languageSetting" onchange="updateSetting('language',this.value)">
+<option>Português</option><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Italiano</option><option>日本語</option><option>中文</option>
+</select>
+<label>País ou região</label>
+<input id="countrySetting" placeholder="País ou região" onchange="updateSetting('country',this.value)">
+<label>Voz do assistente</label>
+<select id="voiceSetting" onchange="updateSetting('voice',this.value)">
+<option>Feminina</option><option>Masculina</option>
+</select>
+</section>
+</main>
+<footer>MYDAY · A tua organização num só lugar</footer>
+
+<script>
+const KEY="MYDAY_DATA_V3";
+const defaults={events:[],notes:[],records:[],settings:{theme:"Claro",language:"Português",country:"Portugal",voice:"Feminina"}};
+let data=loadData();
+let selectedDate=new Date();
+let activeTab="inicio";
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  return saved?{...defaults,...saved,settings:{...defaults.settings,...saved.settings}}:structuredClone(defaults);
+ }catch(e){return structuredClone(defaults)}
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+const tabs=[
+ ["inicio","Início"],["agenda","Agenda"],["notas","Notas"],
+ ["registos","Registos"],["assistente","Assistente"],["definicoes","Definições"]
+];
+function setupNavigation(){
+ document.getElementById("navigation").innerHTML=tabs.map(([id,name])=>
+ `<button data-tab="${id}" onclick="showTab('${id}')">${name}</button>`).join("");
+}
+function showTab(id){
+ activeTab=id;
+ document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+ render();
+}
+function todayKey(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function eventsOn(date){
+ return data.events.filter(e=>e.date===date).sort((a,b)=>a.start.localeCompare(b.start));
+}
+function renderHome(){
+ const today=eventsOn(todayKey());
+ document.getElementById("listaHoje").innerHTML=today.length?today.map(e=>eventCard(e)).join():'<div class="card empty">Não tens atividades registadas para hoje.</div>';
+ const now=new Date().toTimeString().slice(0,5);
+ let index=today.findIndex(e=>e.start<=now&&e.end>now);
+ if(index<0)index=today.findIndex(e=>e.start>now);
+ const next=index<0?[]:today.slice(index,index+2);
+ document.getElementById("proximas").innerHTML=next.length?next.map((e,i)=>`<div class="blue-card"><span>${i===0?(e.start<=now&&e.end>now?"A decorrer":"Próxima atividade"):"A seguir"}</span><strong>${escapeHTML(e.title)}</strong>${e.start} – ${e.end}</div>`).join(""):'<div class="card empty">Não há mais atividades previstas para hoje.</div>';
+}
+function eventCard(e){
+ return `<div class="card"><div class="event-title">${escapeHTML(e.title)}</div><div class="event-time">${escapeHTML(e.date)} · ${escapeHTML(e.start)} – ${escapeHTML(e.end)}</div>${e.place?`<p class="muted">${escapeHTML(e.place)}</p>`:""}<div class="actions"><button class="action secondary" onclick="editEvent('${e.id}')">Editar</button><button class="action danger" onclick="deleteEvent('${e.id}')">Eliminar</button></div></div>`;
+}
+function renderCalendar(){
+ const y=selectedDate.getFullYear(),m=selectedDate.getMonth();
+ document.getElementById("yearTop").textContent=y;
+ document.getElementById("monthTitle").textContent=new Intl.DateTimeFormat("pt-PT",{month:"long",year:"numeric"}).format(selectedDate);
+ const first=new Date(y,m,1).getDay();
+ const offset=(first+6)%7;
+ const count=new Date(y,m+1,0).getDate();
+ const weekdays=["S","T","Q","Q","S","S","D"];
+ let html=weekdays.map(d=>`<div class="weekday">${d}</div>`).join("");
+ for(let i=0;i<offset;i++)html+="<div></div>";
+ for(let day=1;day<=count;day++){
+  const key=`${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  const classes=["day"];
+  if(key===selectedKey())classes.push("selected");
+  if(eventsOn(key).length)classes.push("has-event");
+  html+=`<div class="${classes.join(" ")}" onclick="selectDay('${key}')">${day}</div>`;
+ }
+ document.getElementById("calendar").innerHTML=html;
+ document.getElementById("selectedTitle").textContent="Atividades de "+selectedKey();
+ const dayEvents=eventsOn(selectedKey());
+ document.getElementById("dayEvents").innerHTML=dayEvents.length?dayEvents.map(eventCard).join():'<div class="card empty">Sem atividades para este dia.</div>';
+}
+function selectedKey(){
+ return `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,"0")}-${String(selectedDate.getDate()).padStart(2,"0")}`;
+}
+function selectDay(key){
+ const [y,m,d]=key.split("-").map(Number);
+ selectedDate=new Date(y,m-1,d);
+ renderCalendar();
+}
+function changeMonth(n){
+ selectedDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth()+n,1);
+ renderCalendar();
+}
+function changeYear(n){
+ selectedDate=new Date(selectedDate.getFullYear()+n,selectedDate.getMonth(),1);
+ renderCalendar();
+}
+function renderNotes(){
+ document.getElementById("notesList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="card"><p>${escapeHTML(n.text)}</p><p class="muted">${escapeHTML(n.created)}</p><button class="action danger" onclick="deleteNote('${n.id}')">Eliminar</button></div>`).join():'<div class="empty">Ainda não tens notas.</div>';
+}
+function saveNote(){
+ const field=document.getElementById("noteText");
+ if(!field.value.trim())return;
+ data.notes.unshift({id:crypto.randomUUID(),text:field.value.trim(),created:new Date().toLocaleString("pt-PT")});
+ field.value="";persist();renderNotes();
+}
+function deleteNote(id){
+ if(!confirm("Eliminar esta nota?"))return;
+ data.notes=data.notes.filter(n=>n.id!==id);persist();renderNotes();
+}
+function clearForm(){
+ document.getElementById("eventForm").reset();
+ document.getElementById("editId").value="";
+ document.getElementById("saveEventButton").textContent="Adicionar à Agenda";
+}
+document.getElementById("eventForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const id=document.getElementById("editId").value;
+ const title=document.getElementById("eventName").value.trim();
+ const date=document.getElementById("eventDate").value;
+ const start=document.getElementById("eventStart").value;
+ const end=document.getElementById("eventEnd").value;
+ const place=document.getElementById("eventPlace").value.trim();
+ if(end<=start){alert("A hora de fim deve ser posterior à hora de início.");return}
+ const event={id:id||crypto.randomUUID(),title,date,start,end,place};
+ if(id)data.events=data.events.map(x=>x.id===id?event:x);
+ else data.events.push(event);
+ persist();clearForm();render();
+ alert("Atividade guardada na Agenda.");
 });
+function editEvent(id){
+ const e=data.events.find(x=>x.id===id);if(!e)return;
+ document.getElementById("editId").value=e.id;
+ document.getElementById("eventName").value=e.title;
+ document.getElementById("eventDate").value=e.date;
+ document.getElementById("eventStart").value=e.start;
+ document.getElementById("eventEnd").value=e.end;
+ document.getElementById("eventPlace").value=e.place||"";
+ document.getElementById("saveEventButton").textContent="Guardar alterações";
+ showTab("registos");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteEvent(id){
+ if(!confirm("Queres eliminar esta atividade?"))return;
+ data.events=data.events.filter(e=>e.id!==id);persist();render();
+}
+function saveRecord(){
+ const file=document.getElementById("recordFile").files[0];
+ const link=document.getElementById("recordLink").value.trim();
+ if(!file&&!link){alert("Escolhe uma imagem ou coloca um link.");return}
+ data.records.push({id:crypto.randomUUID(),name:file?file.name:"Link guardado",link,created:new Date().toLocaleString("pt-PT")});
+ persist();renderRecords();
+ document.getElementById("recordFile").value="";
+ document.getElementById("recordLink").value="";
+ alert("Registo guardado. A leitura automática de imagens e links requer um serviço de análise.");
+}
+function renderRecords(){
+ document.getElementById("recordsList").innerHTML=data.records.map(r=>`<div class="card"><strong>${escapeHTML(r.name)}</strong>${r.link?`<p><a href="${escapeHTML(r.link)}" target="_blank" rel="noopener">Abrir link</a></p>`:""}<p class="muted">${escapeHTML(r.created)}</p><button class="action danger" onclick="deleteRecord('${r.id}')">Eliminar registo</button></div>`).join("");
+}
+function deleteRecord(id){
+ if(!confirm("Eliminar este registo?"))return;
+ data.records=data.records.filter(r=>r.id!==id);persist();renderRecords();
+}
+function sendMessage(){
+ const field=document.getElementById("chatInput"),value=field.value.trim();
+ if(!value)return;
+ const box=document.getElementById("chatMessages");
+ box.innerHTML+=`<div class="chat-message user">${escapeHTML(value)}</div><div class="chat-message">Ainda não estou ligado a um serviço de inteligência artificial. A ligação terá de ser configurada.</div>`;
+ field.value="";box.scrollTop=box.scrollHeight;
+}
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){alert("O reconhecimento de voz não está disponível neste navegador.");return}
+ const recognition=new SpeechRecognition();
+ recognition.lang=data.settings.language==="English"?"en-US":"pt-PT";
+ recognition.onresult=e=>{
+  document.getElementById("chatInput").value=e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+function setTheme(value){
+ data.settings.theme=value;persist();applyTheme();
+}
+function applyTheme(){
+ const theme=data.settings.theme;
+ const dark=theme==="Escuro"||(theme==="Automático"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+ document.body.classList.toggle("dark",dark);
+}
+function updateSetting(key,value){
+ data.settings[key]=value;persist();
+}
+function renderSettings(){
+ document.getElementById("themeSetting").value=data.settings.theme;
+ document.getElementById("languageSetting").value=data.settings.language;
+ document.getElementById("countrySetting").value=data.settings.country;
+ document.getElementById("voiceSetting").value=data.settings.voice;
+}
+function render(){
+ if(activeTab==="inicio")renderHome();
+ if(activeTab==="agenda")renderCalendar();
+ if(activeTab==="notas")renderNotes();
+ if(activeTab==="registos")renderRecords();
+ if(activeTab==="definicoes")renderSettings();
+ applyTheme();
+}
+setupNavigation();
+showTab("inicio");
+</script>
+</body>
+</html>
