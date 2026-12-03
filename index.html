@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -9,6 +8,7 @@
 <style>
 :root {
   --blue:#65B7FF;
+  --blue-dark:#2788D0;
   --bg:#F3F7FB;
   --card:#FFFFFF;
   --text:#243447;
@@ -16,346 +16,237 @@
   --line:#E1EAF2;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4}
 body.dark{--bg:#151B22;--card:#222C36;--text:#F2F6FA;--muted:#B3C0CC;--line:#394653}
-header{background:var(--blue);padding:20px;text-align:center;color:#17334B}
+header{background:var(--blue);padding:22px 20px;text-align:center;color:#17334B}
 header h1{margin:0;font-size:28px;letter-spacing:2px}
-header p{margin:5px 0 0;font-size:12px}
+header p{margin:5px 0 0;font-size:13px;opacity:0.9}
 nav{display:flex;overflow-x:auto;background:var(--card);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-nav button{flex:1;min-width:90px;padding:15px 8px;border:0;background:transparent;color:var(--text);font-weight:bold}
-nav button.active{border-bottom:3px solid var(--blue);color:#2788D0}
-main{max-width:900px;margin:auto;padding:18px}
+nav button{flex:1;min-width:90px;padding:15px 8px;border:0;background:transparent;color:var(--text);font-weight:bold;cursor:pointer;font-size:14px}
+nav button.active{border-bottom:3px solid var(--blue);color:var(--blue-dark)}
+main{max-width:850px;margin:auto;padding:18px}
 section{display:none}
 section.active{display:block}
-h2{font-size:23px;margin:8px 0 18px}
-h3{font-size:18px;margin:22px 0 12px}
-.card{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:15px;margin-bottom:12px}
-.blue-card{background:#DCEEFF;padding:17px;border-radius:15px;margin-bottom:12px;color:#183B56}
-.blue-card strong{display:block;font-size:20px;margin:8px 0}
+h2{font-size:22px;margin:8px 0 16px}
+h3{font-size:17px;margin:22px 0 12px}
+.card{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.blue-card{background:#DCEEFF;padding:17px;border-radius:14px;margin-bottom:12px;color:#183B56}
+body.dark .blue-card{background:#1E3A52;color:#E6F2FF}
+.blue-card strong{display:block;font-size:19px;margin:6px 0}
 .muted{color:var(--muted);font-size:13px}
 label{display:block;font-weight:bold;font-size:14px;margin-top:12px}
 input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit}
 textarea{min-height:100px;resize:vertical}
-button.action{background:var(--blue);border:0;border-radius:9px;padding:12px 15px;font-weight:bold;color:#17334B;margin:5px 5px 5px 0;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.action{background:var(--blue);border:0;border-radius:9px;padding:12px 16px;font-weight:bold;color:#17334B;margin:6px 6px 6px 0;cursor:pointer;font-size:14px}
+button.action:hover{opacity:0.92}
 button.secondary{background:#E7F1FA;color:#24445E}
+body.dark button.secondary{background:#2F3D4A;color:#E2ECF5}
 button.danger{background:#FFE3E3;color:#A32929}
+body.dark button.danger{background:#4A2525;color:#FFB8B8}
 .event-title{font-size:17px;font-weight:bold}
-.event-time{color:var(--muted);font-size:14px;margin-top:5px}
+.event-time{color:var(--muted);font-size:14px;margin-top:4px}
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
-.calendar-head button{border:0;background:#DCEEFF;padding:10px 13px;border-radius:9px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.calendar-grid div{min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+.calendar-head button{border:0;background:#DCEEFF;color:#17334B;padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:bold}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.calendar-grid div{min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px}
 .weekday{color:var(--muted);font-weight:bold}
 .day{background:var(--card);border:1px solid var(--line);cursor:pointer}
-.day.selected{background:var(--blue);color:#17334B;font-weight:bold}
-.day.has-event{border:2px solid #65B7FF}
-.empty{text-align:center;color:var(--muted);padding:18px}
-.chat{max-height:300px;overflow:auto}
-.chat-message{padding:12px;background:#DCEEFF;color:#183B56;border-radius:12px;margin:8px 0}
-.chat-message.user{background:var(--card);color:var(--text);border:1px solid var(--line)}
-footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.day.today{font-weight:bold;text-decoration:underline}
+.day.selected{background:var(--blue);color:#17334B;font-weight:bold;border-color:var(--blue)}
+.day.has-event{border:2px solid var(--blue)}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.chat{max-height:320px;overflow-y:auto;padding:4px 0;margin-bottom:10px}
+.chat-message{padding:12px 14px;background:#DCEEFF;color:#183B56;border-radius:12px;margin:8px 0;max-width:85%}
+body.dark .chat-message{background:#1E3A52;color:#E6F2FF}
+.chat-message.user{background:var(--card);color:var(--text);border:1px solid var(--line);margin-left:auto}
+.preview-img{max-width:100%;max-height:200px;border-radius:9px;margin-top:8px;display:block;border:1px solid var(--line)}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>MYDAY</h1>
-<p>Organiza o teu dia. Simplifica a tua vida.</p>
+  <h1>MYDAY</h1>
+  <p>Organiza o teu dia. Simplifica a tua vida.</p>
 </header>
 
 <nav id="navigation"></nav>
 
 <main>
-<section id="inicio" class="active">
-<h2>O teu dia</h2>
-<div id="listaHoje"></div>
-<h3>O que devias estar a fazer</h3>
-<div id="proximas"></div>
-</section>
+  <!-- INÍCIO -->
+  <section id="inicio" class="active">
+    <h2>O teu dia (<span id="todayLabel"></span>)</h2>
+    <div id="listaHoje"></div>
+    <h3>O que devias estar a fazer</h3>
+    <div id="proximas"></div>
+  </section>
 
-<section id="agenda">
-<h2>Agenda</h2>
-<div class="calendar-head">
-<button onclick="changeYear(-1)">‹</button>
-<strong id="yearTop"></strong>
-<button onclick="changeYear(1)">›</button>
-</div>
-<div class="calendar-head">
-<button onclick="changeMonth(-1)">‹</button>
-<strong id="monthTitle"></strong>
-<button onclick="changeMonth(1)">›</button>
-</div>
-<div class="calendar-grid" id="calendar"></div>
-<h3 id="selectedTitle"></h3>
-<div id="dayEvents"></div>
-</section>
+  <!-- AGENDA -->
+  <section id="agenda">
+    <h2>Agenda</h2>
+    <div class="calendar-head">
+      <button onclick="changeYear(-1)">‹ Ano</button>
+      <strong id="yearTop"></strong>
+      <button onclick="changeYear(1)">Ano ›</button>
+    </div>
+    <div class="calendar-head">
+      <button onclick="changeMonth(-1)">‹ Mês</button>
+      <strong id="monthTitle" style="text-transform:capitalize"></strong>
+      <button onclick="changeMonth(1)">Mês ›</button>
+    </div>
+    <div class="calendar-grid" id="calendar"></div>
+    <h3 id="selectedTitle"></h3>
+    <div id="dayEvents"></div>
+  </section>
 
-<section id="notas">
-<h2>Notas</h2>
-<label>Nova nota</label>
-<textarea id="noteText" placeholder="Escreve os teus apontamentos..."></textarea>
-<button class="action" onclick="saveNote()">Guardar nota</button>
-<div id="notesList"></div>
-</section>
+  <!-- NOTAS -->
+  <section id="notas">
+    <h2>Notas</h2>
+    <label for="noteText">Nova nota</label>
+    <textarea id="noteText" placeholder="Escreve os teus apontamentos..."></textarea>
+    <button class="action" onclick="saveNote()">Guardar nota</button>
+    <div id="notesList" style="margin-top:16px"></div>
+  </section>
 
-<section id="registos">
-<h2>Registos</h2>
-<p class="muted">Adiciona atividades, imagens e links. As atividades escolhidas passam para a Agenda.</p>
-<form id="eventForm">
-<input type="hidden" id="editId">
-<label>Nome da atividade</label>
-<input id="eventName" required placeholder="Nome">
-<label>Data</label>
-<input id="eventDate" type="date" required>
-<div class="row">
-<div><label>Início</label><input id="eventStart" type="time" required></div>
-<div><label>Fim</label><input id="eventEnd" type="time" required></div>
-</div>
-<label>Local</label>
-<input id="eventPlace" placeholder="Local (opcional)">
-<button class="action" type="submit" id="saveEventButton">Adicionar à Agenda</button>
-<button class="action secondary" type="button" onclick="clearForm()">Limpar</button>
-</form>
-<hr>
-<h3>Adicionar imagem ou documento</h3>
-<input type="file" id="recordFile" accept="image/*,.pdf">
-<div id="filePreview"></div>
-<label>Link</label>
-<input id="recordLink" type="url" placeholder="https://...">
-<button class="action" onclick="saveRecord()">Guardar registo</button>
-<div id="recordsList"></div>
-</section>
+  <!-- REGISTOS -->
+  <section id="registos">
+    <h2>Registos</h2>
+    <p class="muted">Adiciona atividades à Agenda ou guarda imagens e links importantes.</p>
+    
+    <form id="eventForm">
+      <input type="hidden" id="editId">
+      <label for="eventName">Nome da atividade</label>
+      <input id="eventName" required placeholder="Ex: Reunião de equipa, Ginásio...">
+      
+      <label for="eventDate">Data</label>
+      <input id="eventDate" type="date" required>
+      
+      <div class="row">
+        <div>
+          <label for="eventStart">Início</label>
+          <input id="eventStart" type="time" required>
+        </div>
+        <div>
+          <label for="eventEnd">Fim</label>
+          <input id="eventEnd" type="time" required>
+        </div>
+      </div>
+      
+      <label for="eventPlace">Local</label>
+      <input id="eventPlace" placeholder="Local (opcional)">
+      
+      <button class="action" type="submit" id="saveEventButton">Adicionar à Agenda</button>
+      <button class="action secondary" type="button" onclick="clearForm()">Limpar</button>
+    </form>
 
-<section id="assistente">
-<h2>Assistente MYDAY</h2>
-<div class="card">
-<strong>Olá! Sou o assistente MYDAY.</strong>
-<p class="muted">Posso ajudar-te a organizar o teu dia. A ligação a uma inteligência artificial externa ainda precisa de configuração.</p>
-</div>
-<div class="chat" id="chatMessages"></div>
-<input id="chatInput" placeholder="Escreve uma mensagem...">
-<button class="action" onclick="sendMessage()">Enviar</button>
-<button class="action secondary" onclick="startVoice()">Falar</button>
-</section>
+    <hr>
 
-<section id="definicoes">
-<h2>Definições</h2>
-<label>Aparência</label>
-<select id="themeSetting" onchange="setTheme(this.value)">
-<option>Claro</option><option>Escuro</option><option>Automático</option>
-</select>
-<label>Idioma</label>
-<select id="languageSetting" onchange="updateSetting('language',this.value)">
-<option>Português</option><option>English</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Italiano</option><option>日本語</option><option>中文</option>
-</select>
-<label>País ou região</label>
-<input id="countrySetting" placeholder="País ou região" onchange="updateSetting('country',this.value)">
-<label>Voz do assistente</label>
-<select id="voiceSetting" onchange="updateSetting('voice',this.value)">
-<option>Feminina</option><option>Masculina</option>
-</select>
-</section>
+    <h3>Guardar imagem ou link</h3>
+    <label for="recordFile">Imagem (opcional)</label>
+    <input type="file" id="recordFile" accept="image/*" onchange="previewSelectedFile()">
+    <div id="filePreview"></div>
+    
+    <label for="recordLink">Link (opcional)</label>
+    <input id="recordLink" type="url" placeholder="https://...">
+    
+    <button class="action" onclick="saveRecord()">Guardar registo</button>
+    <div id="recordsList" style="margin-top:16px"></div>
+  </section>
+
+  <!-- ASSISTENTE -->
+  <section id="assistente">
+    <h2>Assistente MYDAY</h2>
+    <div class="card">
+      <strong>Olá! Sou o assistente MYDAY.</strong>
+      <p class="muted" style="margin-bottom:0">Pergunta-me o que tens para hoje, quantas notas tens ou pede um resumo do teu dia.</p>
+    </div>
+    <div class="chat" id="chatMessages"></div>
+    <input id="chatInput" placeholder="Escreve aqui (ex: O que tenho hoje?)..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="action" onclick="sendMessage()">Enviar</button>
+    <button class="action secondary" onclick="startVoice()">🎙️ Falar</button>
+  </section>
+
+  <!-- DEFINIÇÕES -->
+  <section id="definicoes">
+    <h2>Definições</h2>
+    <label for="themeSetting">Aparência</label>
+    <select id="themeSetting" onchange="setTheme(this.value)">
+      <option value="Claro">Claro</option>
+      <option value="Escuro">Escuro</option>
+      <option value="Automático">Automático</option>
+    </select>
+
+    <label for="voiceSetting">Voz do assistente</label>
+    <select id="voiceSetting" onchange="updateSetting('voice',this.value)">
+      <option value="Ativa">Ativa (falar respostas)</option>
+      <option value="Silenciosa">Silenciosa (apenas texto)</option>
+    </select>
+
+    <label for="countrySetting">País ou região</label>
+    <input id="countrySetting" placeholder="País ou região" onchange="updateSetting('country',this.value)">
+
+    <hr>
+    <button class="action danger" onclick="resetAllData()">Apagar todos os dados da app</button>
+  </section>
 </main>
+
 <footer>MYDAY · A tua organização num só lugar</footer>
 
 <script>
-const KEY="MYDAY_DATA_V3";
-const defaults={events:[],notes:[],records:[],settings:{theme:"Claro",language:"Português",country:"Portugal",voice:"Feminina"}};
-let data=loadData();
-let selectedDate=new Date();
-let activeTab="inicio";
+const KEY = "MYDAY_DATA_V4";
+const defaults = {
+  events: [],
+  notes: [],
+  records: [],
+  settings: { theme: "Claro", country: "Portugal", voice: "Ativa" }
+};
 
-function loadData(){
- try{
-  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
-  return saved?{...defaults,...saved,settings:{...defaults.settings,...saved.settings}}:structuredClone(defaults);
- }catch(e){return structuredClone(defaults)}
+let data = loadData();
+let selectedDate = new Date();
+let activeTab = "inicio";
+let currentImageBase64 = "";
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    return saved ? { ...defaults, ...saved, settings: { ...defaults.settings, ...saved.settings } } : structuredClone(defaults);
+  } catch (e) {
+    return structuredClone(defaults);
+  }
 }
-function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch (e) {
+    alert("Memória cheia! Tenta eliminar alguns registos com imagens pesadas.");
+  }
 }
-const tabs=[
- ["inicio","Início"],["agenda","Agenda"],["notas","Notas"],
- ["registos","Registos"],["assistente","Assistente"],["definicoes","Definições"]
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+const tabs = [
+  ["inicio", "Início"],
+  ["agenda", "Agenda"],
+  ["notas", "Notas"],
+  ["registos", "Registos"],
+  ["assistente", "Assistente"],
+  ["definicoes", "Definições"]
 ];
-function setupNavigation(){
- document.getElementById("navigation").innerHTML=tabs.map(([id,name])=>
- `<button data-tab="${id}" onclick="showTab('${id}')">${name}</button>`).join("");
+
+function setupNavigation() {
+  document.getElementById("navigation").innerHTML = tabs.map(([id, name]) =>
+    `<button data-tab="${id}" onclick="showTab('${id}')">${name}</button>`
+  ).join("");
 }
-function showTab(id){
- activeTab=id;
- document.querySelectorAll("main section").forEach(s=>s.classList.toggle("active",s.id===id));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
- render();
-}
-function todayKey(){
- const d=new Date();
- return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
-function eventsOn(date){
- return data.events.filter(e=>e.date===date).sort((a,b)=>a.start.localeCompare(b.start));
-}
-function renderHome(){
- const today=eventsOn(todayKey());
- document.getElementById("listaHoje").innerHTML=today.length?today.map(e=>eventCard(e)).join():'<div class="card empty">Não tens atividades registadas para hoje.</div>';
- const now=new Date().toTimeString().slice(0,5);
- let index=today.findIndex(e=>e.start<=now&&e.end>now);
- if(index<0)index=today.findIndex(e=>e.start>now);
- const next=index<0?[]:today.slice(index,index+2);
- document.getElementById("proximas").innerHTML=next.length?next.map((e,i)=>`<div class="blue-card"><span>${i===0?(e.start<=now&&e.end>now?"A decorrer":"Próxima atividade"):"A seguir"}</span><strong>${escapeHTML(e.title)}</strong>${e.start} – ${e.end}</div>`).join(""):'<div class="card empty">Não há mais atividades previstas para hoje.</div>';
-}
-function eventCard(e){
- return `<div class="card"><div class="event-title">${escapeHTML(e.title)}</div><div class="event-time">${escapeHTML(e.date)} · ${escapeHTML(e.start)} – ${escapeHTML(e.end)}</div>${e.place?`<p class="muted">${escapeHTML(e.place)}</p>`:""}<div class="actions"><button class="action secondary" onclick="editEvent('${e.id}')">Editar</button><button class="action danger" onclick="deleteEvent('${e.id}')">Eliminar</button></div></div>`;
-}
-function renderCalendar(){
- const y=selectedDate.getFullYear(),m=selectedDate.getMonth();
- document.getElementById("yearTop").textContent=y;
- document.getElementById("monthTitle").textContent=new Intl.DateTimeFormat("pt-PT",{month:"long",year:"numeric"}).format(selectedDate);
- const first=new Date(y,m,1).getDay();
- const offset=(first+6)%7;
- const count=new Date(y,m+1,0).getDate();
- const weekdays=["S","T","Q","Q","S","S","D"];
- let html=weekdays.map(d=>`<div class="weekday">${d}</div>`).join("");
- for(let i=0;i<offset;i++)html+="<div></div>";
- for(let day=1;day<=count;day++){
-  const key=`${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-  const classes=["day"];
-  if(key===selectedKey())classes.push("selected");
-  if(eventsOn(key).length)classes.push("has-event");
-  html+=`<div class="${classes.join(" ")}" onclick="selectDay('${key}')">${day}</div>`;
- }
- document.getElementById("calendar").innerHTML=html;
- document.getElementById("selectedTitle").textContent="Atividades de "+selectedKey();
- const dayEvents=eventsOn(selectedKey());
- document.getElementById("dayEvents").innerHTML=dayEvents.length?dayEvents.map(eventCard).join():'<div class="card empty">Sem atividades para este dia.</div>';
-}
-function selectedKey(){
- return `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,"0")}-${String(selectedDate.getDate()).padStart(2,"0")}`;
-}
-function selectDay(key){
- const [y,m,d]=key.split("-").map(Number);
- selectedDate=new Date(y,m-1,d);
- renderCalendar();
-}
-function changeMonth(n){
- selectedDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth()+n,1);
- renderCalendar();
-}
-function changeYear(n){
- selectedDate=new Date(selectedDate.getFullYear()+n,selectedDate.getMonth(),1);
- renderCalendar();
-}
-function renderNotes(){
- document.getElementById("notesList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="card"><p>${escapeHTML(n.text)}</p><p class="muted">${escapeHTML(n.created)}</p><button class="action danger" onclick="deleteNote('${n.id}')">Eliminar</button></div>`).join():'<div class="empty">Ainda não tens notas.</div>';
-}
-function saveNote(){
- const field=document.getElementById("noteText");
- if(!field.value.trim())return;
- data.notes.unshift({id:crypto.randomUUID(),text:field.value.trim(),created:new Date().toLocaleString("pt-PT")});
- field.value="";persist();renderNotes();
-}
-function deleteNote(id){
- if(!confirm("Eliminar esta nota?"))return;
- data.notes=data.notes.filter(n=>n.id!==id);persist();renderNotes();
-}
-function clearForm(){
- document.getElementById("eventForm").reset();
- document.getElementById("editId").value="";
- document.getElementById("saveEventButton").textContent="Adicionar à Agenda";
-}
-document.getElementById("eventForm").addEventListener("submit",e=>{
- e.preventDefault();
- const id=document.getElementById("editId").value;
- const title=document.getElementById("eventName").value.trim();
- const date=document.getElementById("eventDate").value;
- const start=document.getElementById("eventStart").value;
- const end=document.getElementById("eventEnd").value;
- const place=document.getElementById("eventPlace").value.trim();
- if(end<=start){alert("A hora de fim deve ser posterior à hora de início.");return}
- const event={id:id||crypto.randomUUID(),title,date,start,end,place};
- if(id)data.events=data.events.map(x=>x.id===id?event:x);
- else data.events.push(event);
- persist();clearForm();render();
- alert("Atividade guardada na Agenda.");
-});
-function editEvent(id){
- const e=data.events.find(x=>x.id===id);if(!e)return;
- document.getElementById("editId").value=e.id;
- document.getElementById("eventName").value=e.title;
- document.getElementById("eventDate").value=e.date;
- document.getElementById("eventStart").value=e.start;
- document.getElementById("eventEnd").value=e.end;
- document.getElementById("eventPlace").value=e.place||"";
- document.getElementById("saveEventButton").textContent="Guardar alterações";
- showTab("registos");
- window.scrollTo({top:0,behavior:"smooth"});
-}
-function deleteEvent(id){
- if(!confirm("Queres eliminar esta atividade?"))return;
- data.events=data.events.filter(e=>e.id!==id);persist();render();
-}
-function saveRecord(){
- const file=document.getElementById("recordFile").files[0];
- const link=document.getElementById("recordLink").value.trim();
- if(!file&&!link){alert("Escolhe uma imagem ou coloca um link.");return}
- data.records.push({id:crypto.randomUUID(),name:file?file.name:"Link guardado",link,created:new Date().toLocaleString("pt-PT")});
- persist();renderRecords();
- document.getElementById("recordFile").value="";
- document.getElementById("recordLink").value="";
- alert("Registo guardado. A leitura automática de imagens e links requer um serviço de análise.");
-}
-function renderRecords(){
- document.getElementById("recordsList").innerHTML=data.records.map(r=>`<div class="card"><strong>${escapeHTML(r.name)}</strong>${r.link?`<p><a href="${escapeHTML(r.link)}" target="_blank" rel="noopener">Abrir link</a></p>`:""}<p class="muted">${escapeHTML(r.created)}</p><button class="action danger" onclick="deleteRecord('${r.id}')">Eliminar registo</button></div>`).join("");
-}
-function deleteRecord(id){
- if(!confirm("Eliminar este registo?"))return;
- data.records=data.records.filter(r=>r.id!==id);persist();renderRecords();
-}
-function sendMessage(){
- const field=document.getElementById("chatInput"),value=field.value.trim();
- if(!value)return;
- const box=document.getElementById("chatMessages");
- box.innerHTML+=`<div class="chat-message user">${escapeHTML(value)}</div><div class="chat-message">Ainda não estou ligado a um serviço de inteligência artificial. A ligação terá de ser configurada.</div>`;
- field.value="";box.scrollTop=box.scrollHeight;
-}
-function startVoice(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){alert("O reconhecimento de voz não está disponível neste navegador.");return}
- const recognition=new SpeechRecognition();
- recognition.lang=data.settings.language==="English"?"en-US":"pt-PT";
- recognition.onresult=e=>{
-  document.getElementById("chatInput").value=e.results[0][0].transcript;
- };
- recognition.start();
-}
-function setTheme(value){
- data.settings.theme=value;persist();applyTheme();
-}
-function applyTheme(){
- const theme=data.settings.theme;
- const dark=theme==="Escuro"||(theme==="Automático"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
- document.body.classList.toggle("dark",dark);
-}
-function updateSetting(key,value){
- data.settings[key]=value;persist();
-}
-function renderSettings(){
- document.getElementById("themeSetting").value=data.settings.theme;
- document.getElementById("languageSetting").value=data.settings.language;
- document.getElementById("countrySetting").value=data.settings.country;
- document.getElementById("voiceSetting").value=data.settings.voice;
-}
-function render(){
- if(activeTab==="inicio")renderHome();
- if(activeTab==="agenda")renderCalendar();
- if(activeTab==="notas")renderNotes();
- if(activeTab==="registos")renderRecords();
- if(activeTab==="definicoes")renderSettings();
- applyTheme();
-}
-setupNavigation();
-showTab("inicio");
-</script>
-</body>
-</html>
+
+function showTab(id) {
+  activeTab = id;
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === id));
