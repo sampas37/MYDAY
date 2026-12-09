@@ -6,314 +6,683 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#65B7FF">
 <title>MYDAY</title>
+
 <style>
-:root{--blue:#65B7FF;--bg:#f2f7fc;--card:#fff;--txt:#172536;--muted:#718096}
-body.dark{--bg:#101820;--card:#1d2a36;--txt:#f4f7fb;--muted:#b3c0cc}
+:root{
+ --blue:#65B7FF;
+ --bg:#f2f7fc;
+ --card:#ffffff;
+ --txt:#172536;
+ --muted:#718096;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
-header{padding:22px 18px 10px}
-header h1{color:var(--blue);font-size:30px;margin:0}
-main{max-width:650px;margin:auto;padding:12px 15px 100px}
-.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:10px 2px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:5}
-.tabs button{border:0;background:none;color:var(--muted);font-size:11px}
-.tabs button.active{color:#1688e8;font-weight:bold}
-.tabs span{display:block;font-size:21px;margin-bottom:4px}
-.card{background:var(--card);padding:17px;border-radius:18px;margin:12px 0;box-shadow:0 3px 14px #0000000c}
-.hero{background:var(--blue);color:#08243c;padding:23px;border-radius:22px;min-height:155px}
-.hero h2{font-size:25px;margin:12px 0}
+body{
+ margin:0;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:var(--bg);
+ color:var(--txt);
+}
+body.dark{
+ --bg:#111827;
+ --card:#1f2937;
+ --txt:#f9fafb;
+ --muted:#aab5c5;
+}
+header{
+ background:var(--blue);
+ color:#fff;
+ padding:22px 18px;
+ text-align:center;
+}
+header h1{margin:0;font-size:30px;letter-spacing:3px}
+header p{margin:5px 0 0}
+main{padding:16px;max-width:750px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{
+ background:var(--card);
+ border-radius:18px;
+ padding:17px;
+ margin-bottom:14px;
+ box-shadow:0 3px 12px #0000000c;
+}
+.hero{
+ background:var(--blue);
+ color:white;
+ min-height:175px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+}
+.hero h2{font-size:27px;margin:5px 0}
+.hero p{margin:5px 0}
 h2{font-size:21px}
-input,textarea,select{width:100%;padding:13px;border:1px solid #d5e0eb;border-radius:11px;background:var(--bg);color:var(--txt);font-size:16px;margin:5px 0 12px}
-textarea{min-height:80px}
-button.primary{background:var(--blue);color:#08243c;border:0;border-radius:11px;padding:13px 16px;font-weight:bold;font-size:15px}
-button.secondary{background:var(--bg);color:var(--txt);border:1px solid #d5e0eb;border-radius:10px;padding:10px}
-button.danger{background:#ffe5e5;color:#a21d1d;border:0;border-radius:10px;padding:9px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.small{color:var(--muted);font-size:13px}
-.event{border-left:5px solid var(--blue);padding:12px;margin:9px 0;background:var(--bg);border-radius:10px}
-.event strong{display:block;margin-bottom:5px}
-.hidden{display:none!important}
-.checkitem{display:flex;gap:10px;align-items:flex-start;padding:12px;background:var(--bg);border-radius:10px;margin:8px 0}
-.checkitem input{width:21px;height:21px;margin:0}
-.checkitem div{flex:1}
-#imagePreview img{width:100%;border-radius:12px}
+h3{margin-top:0}
+button,input,select,textarea{
+ font:inherit;
+}
+button{
+ border:0;
+ border-radius:12px;
+ padding:11px 15px;
+ background:var(--blue);
+ color:#fff;
+ cursor:pointer;
+}
+button.secondary{background:#e5edf6;color:#26384b}
+body.dark button.secondary{background:#374151;color:white}
+button.danger{background:#d9534f}
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ margin:6px 0 12px;
+ border:1px solid #d5deea;
+ border-radius:11px;
+ background:var(--card);
+ color:var(--txt);
+}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:600;font-size:14px}
+.tabs{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-around;
+ background:var(--card);
+ border-top:1px solid #dce5ef;
+ padding:9px 2px calc(9px + env(safe-area-inset-bottom));
+ z-index:5;
+}
+.tabs button{
+ background:transparent;
+ color:var(--muted);
+ padding:8px 4px;
+ font-size:11px;
+ flex:1;
+}
+.tabs button.selected{color:#1688e8;font-weight:bold}
+.tab-icon{display:block;font-size:20px;margin-bottom:3px}
+body{padding-bottom:85px}
+.activity{
+ border-left:5px solid var(--blue);
+}
+.activity small{color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.month-grid{
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:5px;
+ text-align:center;
+}
+.day{
+ padding:10px 2px;
+ border-radius:9px;
+ background:var(--bg);
+ cursor:pointer;
+}
+.day.today{background:var(--blue);color:white}
+.day.chosen{outline:2px solid #1688e8}
+.chat{
+ background:var(--bg);
+ padding:12px;
+ border-radius:12px;
+ margin:8px 0;
+ white-space:pre-wrap;
+}
+.small{font-size:13px;color:var(--muted)}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>MYDAY</h1>
-<p id="tagline">A tua vida. Melhor organizada.</p>
+ <h1>MYDAY</h1>
+ <p>A tua vida. Melhor organizada.</p>
 </header>
 
 <main>
-<section id="inicio">
-<div class="hero">
-<p>MYDAY · <span id="nextLabel">PRÓXIMA ATIVIDADE</span></p>
-<h2 id="nextTitle">Organiza o teu dia</h2>
-<p id="nextTime">Adiciona atividades nos Registos.</p>
-</div>
-<h2 id="whatNow">O que devias estar a fazer</h2>
-<div id="nextTwo"></div>
+
+<!-- INÍCIO -->
+<section id="inicio" class="active">
+ <div class="card hero">
+  <h2>MYDAY</h2>
+  <p id="todayText"></p>
+  <h2 id="currentActivity">Dia organizado começa aqui!</h2>
+  <p id="currentHours">Consulta a tua agenda.</p>
+ </div>
+
+ <h2>O que devias estar a fazer</h2>
+ <div id="nextActivities"></div>
+ <div class="card">
+  <h3>Resumo do dia</h3>
+  <p id="dailySummary"></p>
+ </div>
 </section>
 
-<section id="agenda" class="hidden">
-<h2 id="agendaTitle">Agenda</h2>
-<div class="row">
-<button class="secondary" onclick="changeMonth(-1)">←</button>
-<strong id="monthLabel" style="text-align:center"></strong>
-<button class="secondary" onclick="changeMonth(1)">→</button>
-</div>
-<div class="row">
-<button class="secondary" onclick="changeYear(-1)">−</button>
-<strong id="yearLabel" style="text-align:center"></strong>
-<button class="secondary" onclick="changeYear(1)">+</button>
-</div>
-<div class="card">
-<div id="calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center"></div>
-</div>
-<h3 id="dayLabel"></h3>
-<div id="dayEvents"></div>
+<!-- AGENDA -->
+<section id="agenda">
+ <h2>Agenda</h2>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <button onclick="changeYear(-1)">‹</button>
+   <h2 id="yearTop"></h2>
+   <button onclick="changeYear(1)">›</button>
+  </div>
+  <h3 id="monthTitle"></h3>
+  <div class="month-grid" id="calendar"></div>
+ </div>
+ <h2 id="selectedDateTitle">Horário do dia</h2>
+ <div id="dayActivities"></div>
 </section>
 
-<section id="registos" class="hidden">
-<h2 id="recordsTitle">Registos</h2>
-<div class="card">
-<h3 id="addTitle">Adicionar atividade</h3>
-<input id="eventTitle" placeholder="Nome da atividade">
-<div class="row">
-<input id="eventDate" type="date">
-<input id="eventStart" type="time">
-<input id="eventEnd" type="time">
-</div>
-<select id="eventType">
-<option>Atividade</option><option>Escola</option>
-<option>Treino</option><option>Jogo</option><option>Manutenção</option><option>Outro</option>
-</select>
-<input id="eventPlace" placeholder="Local (opcional)">
-<textarea id="eventDescription" placeholder="Notas (opcional)"></textarea>
-<button class="primary" onclick="saveEvent()" id="saveEventBtn">Guardar na Agenda</button>
-<button class="secondary" onclick="cancelEdit()" id="clearBtn">Limpar</button>
-</div>
+<!-- REGISTOS -->
+<section id="registos">
+ <h2>Registos</h2>
+ <div class="card">
+  <h3>Adicionar atividade</h3>
+  <form id="eventForm">
+   <input type="hidden" id="eventId">
+   <label>Nome da atividade</label>
+   <input id="eventName" placeholder="Ex.: Matemática" required>
+   <label>Data</label>
+   <input type="date" id="eventDate" required>
+   <label>Hora de início</label>
+   <input type="time" id="eventStart" required>
+   <label>Hora de fim</label>
+   <input type="time" id="eventEnd" required>
+   <label>Local</label>
+   <input id="eventPlace" placeholder="Local (opcional)">
+   <label>Tipo</label>
+   <select id="eventType">
+    <option>Escola</option>
+    <option>Treino</option>
+    <option>Jogo</option>
+    <option>Pessoal</option>
+    <option>Outro</option>
+   </select>
+   <button type="submit" id="saveEvent">Guardar na agenda</button>
+   <button type="button" class="secondary" onclick="clearEventForm()">Cancelar</button>
+  </form>
+ </div>
 
-<div class="card">
-<h3 id="imageTitle">Analisar imagem</h3>
-<p class="small" id="imageHelp">Escolhe uma imagem com horários, treinos ou atividades.</p>
-<input type="file" id="recordImage" accept="image/*">
-<div id="imagePreview"></div>
-<button class="primary" id="analyseBtn" onclick="analyseImage()">Analisar imagem</button>
-<p id="analysisStatus" class="small"></p>
-<div id="choicesArea" class="hidden">
-<h3 id="chooseTitle">O que queres adicionar à Agenda?</h3>
-<div class="row">
-<button class="secondary" onclick="selectAll(true)" id="selectAllBtn">Selecionar todas</button>
-<button class="secondary" onclick="selectAll(false)" id="selectNoneBtn">Desmarcar todas</button>
-</div>
-<div id="imageChoices"></div>
-<button class="primary" onclick="addSelected()" id="addSelectedBtn">Adicionar selecionadas à Agenda</button>
-</div>
-</div>
-<h3 id="savedTitle">Atividades registadas</h3>
-<div id="allEvents"></div>
+ <div class="card">
+  <h3>Importar imagem</h3>
+  <p class="small">Seleciona uma imagem para enviar ao Assistente analisar.</p>
+  <input type="file" id="imageInput" accept="image/*">
+  <button onclick="analyseImage()">Analisar imagem</button>
+  <div id="imageResult"></div>
+ </div>
+
+ <h3>Atividades registadas</h3>
+ <div id="allEvents"></div>
 </section>
 
-<section id="notas" class="hidden">
-<h2 id="notesTitle">Notas e apontamentos</h2>
-<div class="card">
-<input id="noteTitle" placeholder="Título da nota">
-<textarea id="noteText" placeholder="Escreve aqui..."></textarea>
-<button class="primary" onclick="saveNote()" id="saveNoteBtn">Guardar nota</button>
-</div>
-<div id="notesList"></div>
+<!-- NOTAS -->
+<section id="notas">
+ <h2>Notas e apontamentos</h2>
+ <div class="card">
+  <input type="hidden" id="noteId">
+  <label>Título</label>
+  <input id="noteTitle" placeholder="Título da nota">
+  <label>Apontamento</label>
+  <textarea id="noteText" placeholder="Escreve aqui..."></textarea>
+  <button onclick="saveNote()">Guardar nota</button>
+  <button class="secondary" onclick="clearNote()">Limpar</button>
+ </div>
+ <div id="notesList"></div>
 </section>
 
-<section id="definicoes" class="hidden">
-<h2 id="settingsTitle">Definições</h2>
-<div class="card">
-<h3 id="languageTitle">Idioma da aplicação</h3>
-<select id="language" onchange="setLanguage(this.value)">
-<option value="pt-PT">Português (Portugal)</option>
-<option value="pt-BR">Português (Brasil)</option>
-<option value="en">English</option>
-<option value="es">Español</option>
-</select>
-<h3 id="themeTitle">Tema</h3>
-<select id="theme" onchange="setTheme(this.value)">
-<option value="light">Claro</option>
-<option value="dark">Escuro</option>
-<option value="auto">Automático</option>
-</select>
-<h3 id="countryTitle">País</h3>
-<select id="country">
-<option>Portugal</option><option>Brasil</option><option>Espanha</option>
-</select>
-<h3 id="voiceTitle">Voz do assistente</h3>
-<select id="voice"><option>Feminina</option><option>Masculina</option></select>
-</div>
-<div class="card">
-<h3>Assistente MYDAY</h3>
-<input id="workerUrl" placeholder="Endereço do Cloudflare Worker">
-<button class="primary" onclick="saveWorker()" id="saveWorkerBtn">Guardar ligação</button>
-<p class="small" id="workerHelp">O endereço do Worker permite analisar imagens. Não coloques aqui a chave secreta da API.</p>
-</div>
+<!-- DEFINIÇÕES -->
+<section id="definicoes">
+ <h2>Definições</h2>
+
+ <div class="card">
+  <h3>Aparência</h3>
+  <label>Tema</label>
+  <select id="theme" onchange="changeTheme()">
+   <option value="light">Claro</option>
+   <option value="dark">Escuro</option>
+   <option value="auto">Automático</option>
+  </select>
+
+  <label>Idioma</label>
+  <select id="language" onchange="changeLanguage()">
+   <option value="pt-PT">Português (Portugal)</option>
+   <option value="pt-BR">Português (Brasil)</option>
+   <option value="en">English</option>
+   <option value="es">Español</option>
+   <option value="fr">Français</option>
+  </select>
+
+  <label>País</label>
+  <select id="country">
+   <option value="PT">Portugal</option>
+   <option value="BR">Brasil</option>
+   <option value="ES">Espanha</option>
+   <option value="FR">França</option>
+   <option value="GB">Reino Unido</option>
+  </select>
+
+  <label>Voz do Assistente</label>
+  <select id="voice">
+   <option value="female">Feminina</option>
+   <option value="male">Masculina</option>
+  </select>
+  <button onclick="saveSettings()">Guardar definições</button>
+ </div>
+
+ <div class="card">
+  <h3>Ligação ao Assistente</h3>
+  <label>Endereço do Cloudflare Worker</label>
+  <input id="workerUrl" type="url" placeholder="https://teu-worker.workers.dev">
+  <button onclick="saveSettings()">Guardar ligação</button>
+  <p class="small">O endereço é guardado neste dispositivo.</p>
+ </div>
 </section>
+
+<!-- ASSISTENTE -->
+<section id="assistente">
+ <h2>Assistente MYDAY</h2>
+ <div class="card">
+  <h3>Como posso ajudar?</h3>
+  <div id="chatMessages">
+   <div class="chat">Olá! Sou o Assistente MYDAY. Como posso ajudar a organizar o teu dia?</div>
+  </div>
+  <textarea id="chatInput" placeholder="Escreve ou dita o que precisas..."></textarea>
+  <div class="actions">
+   <button onclick="sendMessage()">Enviar</button>
+   <button class="secondary" onclick="startVoice()">🎙️ Ditado</button>
+   <button class="secondary" onclick="speakLast()">🔊 Ouvir</button>
+  </div>
+  <p class="small">Para respostas inteligentes, configura o endereço do teu Cloudflare Worker nas Definições.</p>
+ </div>
+</section>
+
 </main>
 
 <nav class="tabs">
-<button class="active" onclick="showTab('inicio',this)"><span>🏠</span><i data-i="home">Início</i></button>
-<button onclick="showTab('agenda',this)"><span>📅</span><i data-i="agenda">Agenda</i></button>
-<button onclick="showTab('registos',this)"><span>📝</span><i data-i="records">Registos</i></button>
-<button onclick="showTab('notas',this)"><span>📒</span><i data-i="notes">Notas</i></button>
-<button onclick="showTab('definicoes',this)"><span>⚙️</span><i data-i="settings">Definições</i></button>
+ <button class="selected" onclick="showTab('inicio',this)">
+  <span class="tab-icon">🏠</span>Início
+ </button>
+ <button onclick="showTab('agenda',this)">
+  <span class="tab-icon">📅</span>Agenda
+ </button>
+ <button onclick="showTab('registos',this)">
+  <span class="tab-icon">📝</span>Registos
+ </button>
+ <button onclick="showTab('notas',this)">
+  <span class="tab-icon">📒</span>Notas
+ </button>
+ <button onclick="showTab('definicoes',this)">
+  <span class="tab-icon">⚙️</span>Definições
+ </button>
+ <button onclick="showTab('assistente',this)">
+  <span class="tab-icon">🤖</span>Assistente
+ </button>
 </nav>
 
 <script>
 const KEY="myday-data-v1";
-let data=JSON.parse(localStorage.getItem(KEY)||'{"events":[],"notes":[]}');
-let editingId=null,selectedFile=null,foundEvents=[];
-let selected=new Date(),viewYear=selected.getFullYear(),viewMonth=selected.getMonth();
 
-const words={
-"pt-PT":{tag:"A tua vida. Melhor organizada.",home:"Início",agenda:"Agenda",records:"Registos",notes:"Notas",settings:"Definições",next:"PRÓXIMA ATIVIDADE",what:"O que devias estar a fazer",add:"Adicionar atividade",save:"Guardar na Agenda",clear:"Limpar",image:"Analisar imagem",imageHelp:"Escolhe uma imagem com horários, treinos ou atividades.",analyse:"Analisar imagem",choose:"O que queres adicionar à Agenda?",all:"Selecionar todas",none:"Desmarcar todas",addSelected:"Adicionar selecionadas à Agenda",saved:"Atividades registadas",notesTitle:"Notas e apontamentos",notePlaceholder:"Escreve aqui...",saveNote:"Guardar nota",language:"Idioma da aplicação",theme:"Tema",country:"País",voice:"Voz do assistente",worker:"Guardar ligação",noEvents:"Ainda não tens atividades.",empty:"Sem atividades neste dia.",loading:"A analisar a imagem...",done:"Análise concluída. Escolhe o que queres guardar.",error:"Não foi possível analisar a imagem. Verifica a ligação ao Worker.",added:"Atividades adicionadas à Agenda.",title:"Nome da atividade",place:"Local (opcional)",description:"Notas (opcional)",date:"Data",start:"Início",end:"Fim",today:"Hoje"},
-"pt-BR":{tag:"Sua vida. Melhor organizada.",home:"Início",agenda:"Agenda",records:"Registros",notes:"Notas",settings:"Configurações",next:"PRÓXIMA ATIVIDADE",what:"O que você deveria estar fazendo",add:"Adicionar atividade",save:"Salvar na Agenda",clear:"Limpar",image:"Analisar imagem",imageHelp:"Escolha uma imagem com horários ou atividades.",analyse:"Analisar imagem",choose:"O que deseja adicionar à Agenda?",all:"Selecionar todas",none:"Desmarcar todas",addSelected:"Adicionar selecionadas à Agenda",saved:"Atividades registradas",notesTitle:"Notas e anotações",notePlaceholder:"Escreva aqui...",saveNote:"Salvar nota",language:"Idioma do aplicativo",theme:"Tema",country:"País",voice:"Voz do assistente",worker:"Salvar conexão",noEvents:"Você ainda não tem atividades.",empty:"Sem atividades neste dia.",loading:"Analisando a imagem...",done:"Análise concluída. Escolha o que deseja salvar.",error:"Não foi possível analisar a imagem. Verifique o Worker.",added:"Atividades adicionadas à Agenda.",title:"Nome da atividade",place:"Local (opcional)",description:"Notas (opcional)",date:"Data",start:"Início",end:"Fim",today:"Hoje"},
-"en":{tag:"Your life. Better organised.",home:"Home",agenda:"Calendar",records:"Records",notes:"Notes",settings:"Settings",next:"NEXT ACTIVITY",what:"What you should be doing",add:"Add activity",save:"Save to Calendar",clear:"Clear",image:"Analyse image",imageHelp:"Choose an image with schedules or activities.",analyse:"Analyse image",choose:"What do you want to add to the Calendar?",all:"Select all",none:"Deselect all",addSelected:"Add selected to Calendar",saved:"Saved activities",notesTitle:"Notes",notePlaceholder:"Write here...",saveNote:"Save note",language:"App language",theme:"Theme",country:"Country",voice:"Assistant voice",worker:"Save connection",noEvents:"No activities yet.",empty:"No activities on this day.",loading:"Analysing image...",done:"Analysis complete. Choose what to save.",error:"Could not analyse image. Check the Worker connection.",added:"Activities added to Calendar.",title:"Activity name",place:"Location (optional)",description:"Notes (optional)",date:"Date",start:"Start",end:"End",today:"Today"},
-"es":{tag:"Tu vida. Mejor organizada.",home:"Inicio",agenda:"Agenda",records:"Registros",notes:"Notas",settings:"Ajustes",next:"PRÓXIMA ACTIVIDAD",what:"Lo que deberías estar haciendo",add:"Añadir actividad",save:"Guardar en Agenda",clear:"Limpiar",image:"Analizar imagen",imageHelp:"Elige una imagen con horarios o actividades.",analyse:"Analizar imagen",choose:"¿Qué quieres añadir a la Agenda?",all:"Seleccionar todas",none:"Deseleccionar todas",addSelected:"Añadir seleccionadas a la Agenda",saved:"Actividades guardadas",notesTitle:"Notas",notePlaceholder:"Escribe aquí...",saveNote:"Guardar nota",language:"Idioma de la aplicación",theme:"Tema",country:"País",voice:"Voz del asistente",worker:"Guardar conexión",noEvents:"Todavía no tienes actividades.",empty:"No hay actividades este día.",loading:"Analizando la imagen...",done:"Análisis completado. Elige qué guardar.",error:"No se pudo analizar la imagen. Comprueba el Worker.",added:"Actividades añadidas a la Agenda.",title:"Nombre de la actividad",place:"Lugar (opcional)",description:"Notas (opcional)",date:"Fecha",start:"Inicio",end:"Fin",today:"Hoy"}
-};
-let lang=localStorage.getItem("myday-language")||"pt-PT";
-const t=k=>words[lang][k]||words["pt-PT"][k]||k;
-const $=id=>document.getElementById(id);
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));render();}
-function showTab(id,btn){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-$(id).classList.remove("hidden");
-document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");render();
+let data=JSON.parse(localStorage.getItem(KEY)||'{"events":[],"notes":[]}');
+
+let selectedDate=new Date();
+let year=selectedDate.getFullYear();
+let month=selectedDate.getMonth();
+let lastAnswer="";
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(data));
 }
-function setLanguage(v){lang=v;localStorage.setItem("myday-language",v);applyLanguage();render();}
-function applyLanguage(){
-document.documentElement.lang=lang;
-$("tagline").textContent=t("tag");
-$("nextLabel").textContent=t("next");
-$("whatNow").textContent=t("what");
-$("agendaTitle").textContent=t("agenda");
-$("recordsTitle").textContent=t("records");
-$("addTitle").textContent=t("add");
-$("saveEventBtn").textContent=t("save");
-$("clearBtn").textContent=t("clear");
-$("imageTitle").textContent=t("image");
-$("imageHelp").textContent=t("imageHelp");
-$("analyseBtn").textContent=t("analyse");
-$("chooseTitle").textContent=t("choose");
-$("selectAllBtn").textContent=t("all");
-$("selectNoneBtn").textContent=t("none");
-$("addSelectedBtn").textContent=t("addSelected");
-$("savedTitle").textContent=t("saved");
-$("notesTitle").textContent=t("notesTitle");
-$("saveNoteBtn").textContent=t("saveNote");
-$("noteText").placeholder=t("notePlaceholder");
-$("languageTitle").textContent=t("language");
-$("themeTitle").textContent=t("theme");
-$("countryTitle").textContent=t("country");
-$("voiceTitle").textContent=t("voice");
-$("saveWorkerBtn").textContent=t("worker");
-document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));
-$("eventTitle").placeholder=t("title");
-$("eventPlace").placeholder=t("place");
-$("eventDescription").placeholder=t("description");
+
+function showTab(id,button){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("selected"));
+ button.classList.add("selected");
+ renderAll();
 }
-function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function dateText(s){return new Date(s+"T12:00:00").toLocaleDateString(lang,{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
-function dayEvents(d){return data.events.filter(e=>e.date===d).sort((a,b)=>a.start.localeCompare(b.start));}
-function render(){
-let upcoming=data.events.filter(e=>e.date>=dateKey(new Date())).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-let first=upcoming[0];
-$("nextTitle").textContent=first?first.title:t("noEvents");
-$("nextTime").textContent=first?dateText(first.date)+" · "+first.start+"–"+first.end:t("noEvents");
-$("nextTwo").innerHTML=upcoming.slice(0,2).map(e=>`<div class="card"><strong>${esc(e.title)}</strong><p class="small">${dateText(e.date)} · ${e.start}–${e.end}</p></div>`).join("");
-renderCalendar();renderDay();renderEvents();renderNotes();
+
+function dateString(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
+function today(){
+ return dateString(new Date());
+}
+
+function sortedEvents(date){
+ return data.events.filter(e=>e.date===date).sort((a,b)=>a.start.localeCompare(b.start));
+}
+
+function renderHome(){
+ let now=new Date();
+ document.getElementById("todayText").textContent=
+  now.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
+
+ let events=sortedEvents(today());
+ let current=events.find(e=>e.start<=now.toTimeString().slice(0,5)&&e.end>now.toTimeString().slice(0,5));
+ let next=events.find(e=>e.start>now.toTimeString().slice(0,5));
+
+ document.getElementById("currentActivity").textContent=
+  current?current.name:next?next.name:"Sem atividades neste momento";
+
+ document.getElementById("currentHours").textContent=
+  current?current.start+" – "+current.end:next?next.start+" – "+next.end:"Aproveita o teu tempo disponível.";
+
+ let list=document.getElementById("nextActivities");
+ list.innerHTML="";
+ [current,next].filter(Boolean).forEach(e=>{
+  let div=document.createElement("div");
+  div.className="card activity";
+  div.innerHTML="<b>"+escapeHTML(e.name)+"</b><p>"+e.start+" – "+e.end+"</p>";
+  list.appendChild(div);
+ });
+ document.getElementById("dailySummary").textContent=
+  events.length+" atividade(s) marcada(s) para hoje.";
+}
+
 function renderCalendar(){
-$("yearLabel").textContent=viewYear;
-$("monthLabel").textContent=new Date(viewYear,viewMonth,1).toLocaleDateString(lang,{month:"long",year:"numeric"});
-let offset=(new Date(viewYear,viewMonth,1).getDay()+6)%7;
-let total=new Date(viewYear,viewMonth+1,0).getDate();
-let html=["S","T","Q","Q","S","S","D"].map(x=>`<div class="small">${x}</div>`).join("");
-for(let i=0;i<offset;i++)html+="<div></div>";
-for(let d=1;d<=total;d++){
-let s=viewYear+"-"+String(viewMonth+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-html+=`<button style="padding:9px 2px;border:0;border-radius:8px;background:${s===dateKey(selected)?"var(--blue)":"var(--bg)"};color:var(--txt)" onclick="selectDay('${s}')">${d}${dayEvents(s).length?" •":""}</button>`;
+ let first=new Date(year,month,1).getDay();
+ first=(first+6)%7;
+ let count=new Date(year,month+1,0).getDate();
+ document.getElementById("yearTop").textContent=year;
+ document.getElementById("monthTitle").textContent=
+  new Date(year,month,1).toLocaleDateString("pt-PT",{month:"long",year:"numeric"});
+
+ let html=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x=>"<b>"+x+"</b>").join("");
+ for(let i=0;i<first;i++)html+="<span></span>";
+ for(let d=1;d<=count;d++){
+  let date=dateString(new Date(year,month,d));
+  let classes="day";
+  if(date===today())classes+=" today";
+  if(date===dateString(selectedDate))classes+=" chosen";
+  html+=`<div class="${classes}" onclick="selectDay(${d})">${d}</div>`;
+ }
+ document.getElementById("calendar").innerHTML=html;
+ renderDay();
 }
-$("calendar").innerHTML=html;
+
+function selectDay(d){
+ selectedDate=new Date(year,month,d);
+ renderCalendar();
 }
-function changeMonth(n){let d=new Date(viewYear,viewMonth+n,1);viewYear=d.getFullYear();viewMonth=d.getMonth();renderCalendar();}
-function changeYear(n){viewYear+=n;renderCalendar();}
-function selectDay(s){selected=new Date(s+"T12:00:00");viewYear=selected.getFullYear();viewMonth=selected.getMonth();renderCalendar();renderDay();}
+
+function changeYear(n){
+ year+=n;
+ selectedDate=new Date(year,month,1);
+ renderCalendar();
+}
+
 function renderDay(){
-let d=dateKey(selected);$("dayLabel").textContent=dateText(d);
-$("dayEvents").innerHTML=dayEvents(d).map(e=>eventHTML(e,false)).join("")||`<div class="card">${t("empty")}</div>`;
+ let date=dateString(selectedDate);
+ document.getElementById("selectedDateTitle").textContent=
+  selectedDate.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ let events=sortedEvents(date);
+ let box=document.getElementById("dayActivities");
+ box.innerHTML="";
+ if(!events.length){
+  box.innerHTML='<div class="card">Disponível — sem atividades marcadas.</div>';
+  return;
+ }
+ events.forEach(e=>{
+  let div=document.createElement("div");
+  div.className="card activity";
+  div.innerHTML=`<b>${escapeHTML(e.name)}</b><p>${e.start} – ${e.end}</p><small>${escapeHTML(e.type)} · ${escapeHTML(e.place||"")}</small>`;
+  box.appendChild(div);
+ });
 }
-function eventHTML(e,actions=true){
-return `<div class="event"><strong>${esc(e.title)}</strong>${e.start}–${e.end} · ${esc(e.type||"")} ${e.place?"<br>"+esc(e.place):""}${e.description?"<p class='small'>"+esc(e.description)+"</p>":""}${actions?`<div class="row"><button class="secondary" onclick="editEvent('${e.id}')">Editar</button><button class="danger" onclick="deleteEvent('${e.id}')">Apagar</button></div>`:""}</div>`;
+
+function renderEvents(){
+ let box=document.getElementById("allEvents");
+ box.innerHTML="";
+ [...data.events].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).forEach(e=>{
+  let div=document.createElement("div");
+  div.className="card activity";
+  div.innerHTML=`<b>${escapeHTML(e.name)}</b>
+  <p>${e.date} · ${e.start} – ${e.end}</p>
+  <small>${escapeHTML(e.type)} · ${escapeHTML(e.place||"")}</small>
+  <div class="actions">
+  <button onclick="editEvent('${e.id}')">Editar</button>
+  <button class="danger" onclick="deleteEvent('${e.id}')">Eliminar</button>
+  </div>`;
+  box.appendChild(div);
+ });
 }
-function saveEvent(){
-let title=$("eventTitle").value.trim(),date=$("eventDate").value,start=$("eventStart").value,end=$("eventEnd").value;
-if(!title||!date||!start||!end){alert("Preenche o nome, a data e as horas.");return;}
-if(end<=start){alert("A hora de fim tem de ser posterior à de início.");return;}
-let item={id:editingId||String(Date.now()),title,date,start,end,type:$("eventType").value,place:$("eventPlace").value,description:$("eventDescription").value};
-let i=data.events.findIndex(e=>e.id===editingId);if(i>=0)data.events[i]=item;else data.events.push(item);
-cancelEdit();persist();
-}
+
+document.getElementById("eventForm").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ let id=document.getElementById("eventId").value;
+ let e={
+  id:id||String(Date.now()),
+  name:document.getElementById("eventName").value.trim(),
+  date:document.getElementById("eventDate").value,
+  start:document.getElementById("eventStart").value,
+  end:document.getElementById("eventEnd").value,
+  place:document.getElementById("eventPlace").value.trim(),
+  type:document.getElementById("eventType").value
+ };
+ if(e.end<=e.start){alert("A hora de fim deve ser posterior à hora de início.");return;}
+ let conflict=data.events.find(x=>x.id!==e.id&&x.date===e.date&&x.start<e.end&&x.end>e.start);
+ if(conflict&&!confirm("Existe uma sobreposição com "+conflict.name+". Queres guardar na mesma?"))return;
+ if(id)data.events=data.events.map(x=>x.id===id?e:x);
+ else data.events.push(e);
+ saveData();
+ clearEventForm();
+ renderAll();
+ alert("Atividade guardada!");
+});
+
 function editEvent(id){
-let e=data.events.find(x=>x.id===id);if(!e)return;editingId=id;
-$("eventTitle").value=e.title;$("eventDate").value=e.date;$("eventStart").value=e.start;$("eventEnd").value=e.end;$("eventType").value=e.type;$("eventPlace").value=e.place||"";$("eventDescription").value=e.description||"";
-showTab("registos",document.querySelectorAll(".tabs button")[2]);window.scrollTo(0,0);
+ let e=data.events.find(x=>x.id===id);
+ if(!e)return;
+ document.getElementById("eventId").value=e.id;
+ document.getElementById("eventName").value=e.name;
+ document.getElementById("eventDate").value=e.date;
+ document.getElementById("eventStart").value=e.start;
+ document.getElementById("eventEnd").value=e.end;
+ document.getElementById("eventPlace").value=e.place;
+ document.getElementById("eventType").value=e.type;
+ showTab("registos",document.querySelectorAll(".tabs button")[2]);
+ window.scrollTo(0,0);
 }
-function cancelEdit(){editingId=null;["eventTitle","eventDate","eventStart","eventEnd","eventPlace","eventDescription"].forEach(x=>$(x).value="");$("eventDate").value=dateKey(new Date());}
-function deleteEvent(id){if(confirm("Apagar esta atividade?")){data.events=data.events.filter(e=>e.id!==id);persist();}}
-function renderEvents(){$("allEvents").innerHTML=[...data.events].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(e=>eventHTML(e)).join("")||`<p class="small">${t("noEvents")}</p>`;}
-function saveNote(){let title=$("noteTitle").value.trim(),text=$("noteText").value.trim();if(!title&&!text)return;data.notes.push({id:String(Date.now()),title:title||"Nota",text});$("noteTitle").value="";$("noteText").value="";persist();}
-function renderNotes(){$("notesList").innerHTML=data.notes.map(n=>`<div class="card"><strong>${esc(n.title)}</strong><p>${esc(n.text)}</p><button class="danger" onclick="deleteNote('${n.id}')">Apagar</button></div>`).join("");}
-function deleteNote(id){data.notes=data.notes.filter(n=>n.id!==id);persist();}
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function setTheme(v){localStorage.setItem("myday-theme",v);document.body.classList.toggle("dark",v==="dark"||(v==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches));}
-function saveWorker(){localStorage.setItem("myday-worker",$("workerUrl").value.trim());alert("Ligação guardada.");}
-$("recordImage").addEventListener("change",e=>{
-selectedFile=e.target.files[0];foundEvents=[];$("choicesArea").classList.add("hidden");
-if(!selectedFile)return;
-let r=new FileReader();r.onload=()=>{$("imagePreview").innerHTML=`<img src="${r.result}" alt="Imagem selecionada">`;};r.readAsDataURL(selectedFile);
-});
+
+function deleteEvent(id){
+ if(confirm("Queres eliminar esta atividade?")){
+  data.events=data.events.filter(e=>e.id!==id);
+  saveData();renderAll();
+ }
+}
+
+function clearEventForm(){
+ document.getElementById("eventForm").reset();
+ document.getElementById("eventId").value="";
+}
+
+function saveNote(){
+ let id=document.getElementById("noteId").value;
+ let title=document.getElementById("noteTitle").value.trim();
+ let text=document.getElementById("noteText").value.trim();
+ if(!title&&!text){alert("Escreve alguma coisa.");return;}
+ let note={id:id||String(Date.now()),title,text};
+ if(id)data.notes=data.notes.map(n=>n.id===id?note:n);
+ else data.notes.push(note);
+ saveData();clearNote();renderNotes();
+}
+
+function clearNote(){
+ document.getElementById("noteId").value="";
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteText").value="";
+}
+
+function renderNotes(){
+ let box=document.getElementById("notesList");
+ box.innerHTML="";
+ data.notes.forEach(n=>{
+  let div=document.createElement("div");
+  div.className="card";
+  div.innerHTML=`<b>${escapeHTML(n.title)}</b><p>${escapeHTML(n.text)}</p>
+  <div class="actions">
+  <button onclick="editNote('${n.id}')">Editar</button>
+  <button class="danger" onclick="deleteNote('${n.id}')">Eliminar</button>
+  </div>`;
+  box.appendChild(div);
+ });
+}
+
+function editNote(id){
+ let n=data.notes.find(x=>x.id===id);
+ if(!n)return;
+ document.getElementById("noteId").value=n.id;
+ document.getElementById("noteTitle").value=n.title;
+ document.getElementById("noteText").value=n.text;
+ window.scrollTo(0,0);
+}
+
+function deleteNote(id){
+ if(confirm("Eliminar esta nota?")){
+  data.notes=data.notes.filter(n=>n.id!==id);
+  saveData();renderNotes();
+ }
+}
+
+function escapeHTML(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function changeTheme(){
+ let theme=document.getElementById("theme").value;
+ applyTheme(theme);
+}
+
+function applyTheme(theme){
+ let dark=theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+ document.body.classList.toggle("dark",dark);
+}
+
+function changeLanguage(){
+ let lang=document.getElementById("language").value;
+ document.documentElement.lang=lang;
+}
+
+function saveSettings(){
+ ["theme","language","country","voice","workerUrl"].forEach(id=>{
+  localStorage.setItem("myday-"+id,document.getElementById(id).value);
+ });
+ applyTheme(document.getElementById("theme").value);
+ changeLanguage();
+ alert("Definições guardadas.");
+}
+
+function loadSettings(){
+ ["theme","language","country","voice","workerUrl"].forEach(id=>{
+  let v=localStorage.getItem("myday-"+id);
+  if(v!==null)document.getElementById(id).value=v;
+ });
+ applyTheme(document.getElementById("theme").value);
+ changeLanguage();
+}
+
+async function workerRequest(payload){
+ let url=localStorage.getItem("myday-workerUrl");
+ if(!url)throw new Error("Configura primeiro o endereço do Cloudflare Worker nas Definições.");
+ let response=await fetch(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(payload)
+ });
+ if(!response.ok)throw new Error("O Worker respondeu com erro: "+response.status);
+ return await response.json();
+}
+
+function addChat(text,who){
+ let div=document.createElement("div");
+ div.className="chat";
+ div.textContent=(who==="user"?"Tu: ":"MYDAY: ")+text;
+ document.getElementById("chatMessages").appendChild(div);
+ div.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+async function sendMessage(){
+ let input=document.getElementById("chatInput");
+ let message=input.value.trim();
+ if(!message)return;
+ input.value="";
+ addChat(message,"user");
+ try{
+  let result=await workerRequest({action:"chat",message});
+  lastAnswer=result.reply||result.response||"Não recebi uma resposta.";
+  addChat(lastAnswer,"assistant");
+ }catch(err){
+  lastAnswer="Ainda não consigo ligar ao Assistente. "+err.message;
+  addChat(lastAnswer,"assistant");
+ }
+}
+
 async function analyseImage(){
-if(!selectedFile){alert("Escolhe primeiro uma imagem.");return;}
-let url=$("workerUrl").value.trim()||localStorage.getItem("myday-worker");
-if(!url){$("analysisStatus").textContent="Configura primeiro o endereço do Worker nas Definições.";return;}
-$("analysisStatus").textContent=t("loading");$("analyseBtn").disabled=true;
-try{
-let dataUrl=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(selectedFile);});
-let response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:dataUrl,language:lang})});
-if(!response.ok)throw new Error("Worker error");
-let result=await response.json();
-foundEvents=Array.isArray(result.events)?result.events:[];
-if(!foundEvents.length)throw new Error("No events");
-$("imageChoices").innerHTML=foundEvents.map((e,i)=>`<label class="checkitem"><input type="checkbox" class="eventChoice" data-index="${i}" checked><div><strong>${esc(e.title||"Atividade")}</strong><div class="small">${esc(e.date||"")} · ${esc(e.start||"")}–${esc(e.end||"")}</div><div class="small">${esc(e.type||"Atividade")} ${e.place?"· "+esc(e.place):""}</div></div></label>`).join("");
-$("choicesArea").classList.remove("hidden");$("analysisStatus").textContent=t("done");
-}catch(err){$("analysisStatus").textContent=t("error");}
-finally{$("analyseBtn").disabled=false;}
+ let file=document.getElementById("imageInput").files[0];
+ if(!file){alert("Escolhe primeiro uma imagem.");return;}
+ if(file.size>5*1024*1024){alert("Escolhe uma imagem com menos de 5 MB.");return;}
+ let box=document.getElementById("imageResult");
+ box.textContent="A preparar imagem...";
+ try{
+  let base64=await new Promise((resolve,reject)=>{
+   let reader=new FileReader();
+   reader.onload=()=>resolve(reader.result.split(",")[1]);
+   reader.onerror=reject;
+   reader.readAsDataURL(file);
+  });
+  let result=await workerRequest({
+   action:"analyze_image",
+   image:base64,
+   mimeType:file.type
+  });
+  box.textContent=JSON.stringify(result,null,2);
+ }catch(err){
+  box.textContent="Não foi possível analisar a imagem: "+err.message;
+ }
 }
-function selectAll(value){document.querySelectorAll(".eventChoice").forEach(c=>c.checked=value);}
-function addSelected(){
-let chosen=[...document.querySelectorAll(".eventChoice:checked")].map(c=>foundEvents[Number(c.dataset.index)]);
-if(!chosen.length){alert("Seleciona pelo menos uma atividade.");return;}
-let added=0;
-chosen.forEach(e=>{
-if(!e.title||!e.date||!e.start||!e.end)return;
-data.events.push({id:String(Date.now()+Math.random()),title:e.title,date:e.date,start:e.start,end:e.end,type:e.type||"Atividade",place:e.place||"",description:e.description||""});added++;
-});
-persist();$("choicesArea").classList.add("hidden");$("analysisStatus").textContent=t("added")+" ("+added+")";
+
+function startVoice(){
+ let Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){alert("O ditado de voz não está disponível neste navegador.");return;}
+ let recognition=new Speech();
+ recognition.lang=document.getElementById("language").value;
+ recognition.onresult=e=>{
+  document.getElementById("chatInput").value=e.results[0][0].transcript;
+ };
+ recognition.start();
 }
-$("eventDate").value=dateKey(new Date());
-$("language").value=lang;
-$("theme").value=localStorage.getItem("myday-theme")||"auto";
-$("workerUrl").value=localStorage.getItem("myday-worker")||"";
-setTheme($("theme").value);applyLanguage();render();
+
+function speakLast(){
+ if(!lastAnswer){alert("Ainda não há resposta para ouvir.");return;}
+ if(!window.speechSynthesis){alert("A leitura por voz não está disponível.");return;}
+ let utterance=new SpeechSynthesisUtterance(lastAnswer);
+ utterance.lang=document.getElementById("language").value;
+ let voices=speechSynthesis.getVoices();
+ let wanted=document.getElementById("voice").value;
+ let voice=voices.find(v=>wanted==="female"?/female|woman|feminina/i.test(v.name):/male|man|masculina/i.test(v.name));
+ if(voice)utterance.voice=voice;
+ speechSynthesis.speak(utterance);
+}
+
+function renderAll(){
+ renderHome();
+ renderCalendar();
+ renderEvents();
+ renderNotes();
+}
+
+document.getElementById("eventDate").value=today();
+loadSettings();
+renderAll();
+setInterval(renderHome,30000);
 </script>
+
 </body>
 </html>
